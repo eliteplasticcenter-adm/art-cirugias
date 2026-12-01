@@ -1,1535 +1,2212 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ART ESTHETIC — Control Quirúrgico</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Control de cirugías · Art Esthetic Clinic</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4efe8; color: #1c1915; font-family: "Source Sans 3", "Segoe UI", sans-serif; }
+    h1, h2, .title { font-family: Palatino, "Palatino Linotype", serif; font-weight: 500; color: #0f223d; }
+    h1 { font-size: 2.4rem; margin: 0.2rem 0; }
+    a { color: #0f223d; }
+    button, .button { background: #0f223d; color: #f7f1e6; border: 0; border-radius: 8px; min-height: 40px; padding: 0 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    button.ghost { background: transparent; color: #f7f1e6; border: 1px solid rgba(197,173,131,.5); }
+    .top { background: #0f223d; color: #f7f1e6; }
+    .bar, nav, main, footer { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
+    .bar { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0 8px; align-items: end; }
+    .brand { letter-spacing: .22em; text-transform: uppercase; color: #c5ad83; font-size: 12px; margin: 0; }
+    .title { color: #f7f1e6; font-size: 1.8rem; margin: 4px 0 0; }
+    nav { display: flex; gap: 8px; overflow: auto; padding-bottom: 12px; }
+    nav a { color: #f7f1e6; text-decoration: none; padding: 8px 10px; border-radius: 8px; }
+    nav a:hover { background: rgba(255,255,255,.08); }
+    main { padding: 28px 0 40px; }
+    footer { color: #6d645b; font-size: 12px; padding-bottom: 28px; }
+    .card, .login form, .grid-form { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 0 0 1px #e4dacb; }
+    .card + .card, .grid, section { margin-top: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-form { display: grid; gap: 12px; }
+    @media (min-width: 800px) { .grid { grid-template-columns: 1fr 1fr; } .grid-form { grid-template-columns: 1fr 1fr; } }
+    label { display: grid; gap: 4px; font-size: 13px; color: #5c564e; }
+    input, select { min-height: 40px; border: 1px solid #e4dacb; border-radius: 8px; padding: 0 8px; background: #fff; color: #1c1915; }
+    .price { background: #0f223d; color: #f7f1e6; border-radius: 14px; padding: 18px; margin: 16px 0; }
+    .price p { color: #c5ad83; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+    .price strong { font-family: Palatino, serif; font-size: 2.6rem; font-weight: 500; }
+    .price .warn { background: transparent; color: #f0c7b8; padding: 0; }
+    .warn { background: #f8e8e4; color: #8a3b2c; padding: 10px 12px; border-radius: 8px; }
+    input, select { width: 100%; }
+    .ok { background: #e7f0e4; color: #245c32; padding: 10px 12px; border-radius: 8px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e4dacb; align-items: center; }
+    .login { max-width: 460px; margin: 8vh auto; background: #f7f1e6; padding: 28px; border-radius: 18px; }
+    .login h1 { font-size: 2.6rem; }
+    .actions, .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; }
+    .check { display: flex; align-items: center; gap: 8px; }
+    iframe { width: 100%; min-height: 900px; border: 0; background: white; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px; border-top: 1px solid #e4dacb; }
+    .session { display: flex; gap: 8px; align-items: center; }
+    .lead, .hint { color: #5c564e; max-width: 68ch; }
+    .eyebrow { letter-spacing: .16em; text-transform: uppercase; color: #8a7352; font-size: 12px; }
+    fieldset { border: 1px solid #e4dacb; border-radius: 10px; grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // ========== FIREBASE CONFIG ==========
+    // Gabo: sustituya este objeto por la configuración del proyecto nuevo.
+    // Firebase console → Configuración del proyecto → Sus apps → SDK.
+    window.FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBUivqhIOIwpKnipl1yT9YLnB08u8SuoVs",
+      authDomain: "art-control-cirugias.firebaseapp.com",
+      projectId: "art-control-cirugias",
+      storageBucket: "art-control-cirugias.firebasestorage.app",
+      messagingSenderId: "958590517313",
+      appId: "1:958590517313:web:f0fdcaa72c3d7e6bbd46c0"
+    };
+    // ========== FIN FIREBASE CONFIG ==========
+    window.USE_EMULATOR = new URLSearchParams(location.search).has("emulator");
+  </script>
+  <script type="module">
+// firebase-host/main.js
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  connectAuthEmulator,
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  collection,
+  connectFirestoreEmulator,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  setDoc,
+  updateDoc,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// src/domain/catalog.ts
+var fee = (tipo1, tipo2, promedio) => ({
+  tipo_1: tipo1 * 100,
+  tipo_2: tipo2 * 100,
+  promedio: promedio * 100
+});
+function row(partial) {
+  return {
+    ffCode: "",
+    baremo2024Cents: null,
+    realInvoiceCents: null,
+    fees: null,
+    retoque: false,
+    combined: false,
+    breast: false,
+    lipo: false,
+    orStatus: "confirmado",
+    active: true,
+    note: "",
+    ...partial
+  };
+}
+function defaultGarmentCount(selected) {
+  return selected.some((procedure) => procedure.breast) && selected.some((procedure) => procedure.lipo) ? 2 : 0;
+}
+var PROCEDURES = [
+  row({ id: "aumento_mamario", name: "Aumento mamario", category: "mamaria", sortOrder: 10, breast: true, ffCode: "FF 9980345", baremo2024Cents: 8e4, fees: fee(700, 1400, 1050) }),
+  row({ id: "mamas_tuberosas", name: "Mamas tuberosas", category: "mamaria", sortOrder: 20, breast: true, fees: fee(800, 1500, 1150), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente." }),
+  row({ id: "reduccion_mamaria", name: "Reducci\xF3n mamaria", category: "mamaria", sortOrder: 30, breast: true, ffCode: "FF 9983380", baremo2024Cents: 115e3, fees: fee(1e3, 1800, 1400) }),
+  row({ id: "retirada_mastopexia", name: "Retirada de pr\xF3tesis y mastopexia", category: "mamaria", sortOrder: 40, breast: true, combined: true, ffCode: "FF 9980312", baremo2024Cents: 125e3, fees: fee(1e3, 1800, 1400), orStatus: "estimado", note: "C\xF3digo de mastopexia, marcado como estimado." }),
+  row({ id: "mastopexia_sin", name: "Mastopexia sin pr\xF3tesis", category: "mamaria", sortOrder: 50, breast: true, ffCode: "FF 9980312", baremo2024Cents: 125e3, fees: fee(1e3, 1800, 1400) }),
+  row({ id: "mastopexia_con", name: "Mastopexia con pr\xF3tesis", category: "mamaria", sortOrder: 60, breast: true, ffCode: "FF 9980312", baremo2024Cents: 125e3, fees: fee(1e3, 1800, 1400) }),
+  row({ id: "recambio_simple", name: "Recambio de pr\xF3tesis simple", category: "mamaria", sortOrder: 70, breast: true, fees: fee(700, 1400, 1050), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente, editable." }),
+  row({ id: "recambio_mastopexia", name: "Recambio de pr\xF3tesis + mastopexia/capsulectom\xEDa", category: "mamaria", sortOrder: 80, breast: true, combined: true, ffCode: "FF 9980312", baremo2024Cents: 125e3, fees: fee(1e3, 1800, 1400), orStatus: "estimado", note: "Se estima con el quir\xF3fano de mastopexia, sin suplemento." }),
+  row({ id: "ginecomastia", name: "Ginecomastia", category: "mamaria", sortOrder: 90, breast: true, fees: fee(700, 1400, 1050), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente." }),
+  row({ id: "abdominoplastia", name: "Abdominoplastia", category: "corporal", sortOrder: 100, ffCode: "FF 9980310", baremo2024Cents: 11e4, fees: fee(1e3, 1800, 1400) }),
+  row({ id: "abdominoplastia_lipo", name: "Abdominoplastia + lipo (peque\xF1a/mediana/grande)", category: "corporal", sortOrder: 110, lipo: true, combined: true, ffCode: "FF 9980310", baremo2024Cents: 11e4, fees: fee(1200, 2e3, 1600), orStatus: "estimado", note: "No tiene c\xF3digo propio: usa el de abdominoplastia." }),
+  row({ id: "lipo_pequena", name: "Liposucci\xF3n peque\xF1a (<1 L, 1-2 zonas)", category: "corporal", sortOrder: 120, lipo: true, ffCode: "FF 9980211", baremo2024Cents: 55e3, realInvoiceCents: 72661, fees: fee(900, 1600, 1250), note: "El precio de factura real (726,61 \u20AC) sustituye al baremo calculado." }),
+  row({ id: "lipo_mediana", name: "Liposucci\xF3n mediana (2 L, 2-4 zonas)", category: "corporal", sortOrder: 130, lipo: true, ffCode: "FF 9980344", baremo2024Cents: 72500, realInvoiceCents: 95772, fees: fee(900, 1600, 1250), note: "El precio de factura real (957,72 \u20AC) sustituye al baremo calculado." }),
+  row({ id: "lipo_grande", name: "Liposucci\xF3n grande (>3 L / hombre)", category: "corporal", sortOrder: 140, lipo: true, ffCode: "FF 9980343", baremo2024Cents: 85e3, fees: fee(900, 1600, 1250) }),
+  row({ id: "braquioplastia", name: "Braquioplastia", category: "corporal", sortOrder: 150, ffCode: "FF 9980597", baremo2024Cents: 124e3, fees: fee(1e3, 2e3, 1500) }),
+  row({ id: "cruroplastia", name: "Cruroplastia", category: "corporal", sortOrder: 160, ffCode: "FF 9983826", baremo2024Cents: 124e3, fees: fee(1e3, 2e3, 1500) }),
+  row({ id: "protesis_gluteo", name: "Pr\xF3tesis de gl\xFAteo", category: "corporal", sortOrder: 170, fees: fee(900, 1800, 1350), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente." }),
+  row({ id: "lifting_temporal", name: "Mini-lifting / lifting temporal", category: "facial", sortOrder: 180, baremo2024Cents: 12e4, fees: fee(1e3, 1600, 1300), orStatus: "estimado", note: "Sin c\xF3digo. Quir\xF3fano estimado con el del lifting facial, sin suplemento." }),
+  row({ id: "lifting_facial", name: "Lifting facial", category: "facial", sortOrder: 190, ffCode: "FF 9980342", baremo2024Cents: 12e4, fees: fee(1200, 2500, 1850) }),
+  row({ id: "lifting_cervicofacial", name: "Lifting cervicofacial", category: "facial", sortOrder: 200, ffCode: "FF 9983810", baremo2024Cents: 16e4, fees: fee(1200, 3e3, 2100) }),
+  row({ id: "blefaro_simple", name: "Blefaroplastia superior o inferior", category: "facial", sortOrder: 210, ffCode: "FF SANCAR1", baremo2024Cents: 4e4, fees: fee(400, 800, 600) }),
+  row({ id: "blefaro_completa", name: "Blefaroplastia completa", category: "facial", sortOrder: 220, ffCode: "FF 9980406", baremo2024Cents: 85e3, fees: fee(600, 1400, 1e3) }),
+  row({ id: "otoplastia", name: "Otoplastia", category: "facial", sortOrder: 230, ffCode: "FF 9980348", baremo2024Cents: 45e3, fees: fee(700, 1400, 1050) }),
+  row({ id: "labioplastia", name: "Labioplastia", category: "facial", sortOrder: 240, fees: fee(700, 1400, 1050), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente." }),
+  row({ id: "bichectomia", name: "Bichectom\xEDa", category: "facial", sortOrder: 250, ffCode: "FF 9983457", baremo2024Cents: 5e4, fees: fee(400, 800, 600) }),
+  row({ id: "lipo_papada", name: "Liposucci\xF3n de papada o de cuello", category: "corporal", sortOrder: 260, ffCode: "FF 9983464", baremo2024Cents: 55e3, fees: fee(400, 800, 600) }),
+  row({ id: "lipslifting", name: "Lipslifting", category: "facial", sortOrder: 270, fees: fee(400, 800, 600), orStatus: "pendiente", note: "Sin c\xF3digo VITHAS. Quir\xF3fano pendiente." }),
+  row({ id: "lifting_cejas", name: "Lifting de cejas", category: "facial", sortOrder: 280, baremo2024Cents: 85e3, fees: fee(400, 800, 600), orStatus: "estimado", note: "Sin c\xF3digo. Base 850 \u20AC tomada de una factura." }),
+  row({ id: "lifting_cervical", name: "Lifting cervical", category: "facial", sortOrder: 290, baremo2024Cents: 12e4, orStatus: "estimado", active: false, note: "Sin honorarios del Dr. Blanco. No se ofrece hasta que existan. Base 1.200 \u20AC solo como referencia." }),
+  row({ id: "lipo_vaser_2_5", name: "Liposucci\xF3n VASER (2-5 h)", category: "corporal", sortOrder: 300, ffCode: "FF 9983432", baremo2024Cents: 125e3, active: false, note: "Referencia: VITHAS alquila el equipo. No se ofrece. Un caso VASER usa la liposucci\xF3n normal y la tecnolog\xEDa VASER de la cl\xEDnica." }),
+  row({ id: "lipo_vaser_5", name: "Liposucci\xF3n VASER (+5 h)", category: "corporal", sortOrder: 310, ffCode: "FF 9983509", baremo2024Cents: 14e4, active: false, note: "Referencia: VITHAS alquila el equipo. No se ofrece. Un caso VASER usa la liposucci\xF3n normal y la tecnolog\xEDa VASER de la cl\xEDnica." }),
+  row({ id: "mastectomia", name: "Mastectom\xEDa", category: "mamaria", sortOrder: 320, breast: true, ffCode: "FF 9980589", baremo2024Cents: 95e3, active: false, note: "Sin honorarios del Dr. Blanco. No se ofrece hasta que existan." }),
+  row({ id: "rinoplastia", name: "Rinoplastia", category: "facial", sortOrder: 330, ffCode: "FF 9980139", baremo2024Cents: 1e5, active: false, note: "Sin honorarios del Dr. Blanco. No se ofrece hasta que existan." }),
+  row({ id: "retoque_1h", name: "Retoque VITHAS, menos de 1 h", category: "retoque", sortOrder: 340, retoque: true, baremo2024Cents: 4e4, orStatus: "estimado", note: "Base 2024: 400 \u20AC. Sin c\xF3digo FF." }),
+  row({ id: "retoque_12", name: "Retoque VITHAS, 1-2 h ambulante", category: "retoque", sortOrder: 350, retoque: true, baremo2024Cents: 5e4, orStatus: "estimado", note: "Base 2024: 500 \u20AC. Sin c\xF3digo FF." }),
+  row({ id: "retoque_2h", name: "Retoque VITHAS, m\xE1s de 2 h", category: "retoque", sortOrder: 360, retoque: true, baremo2024Cents: 85e3, orStatus: "estimado", note: "Base 2024: 850 \u20AC. Sin c\xF3digo FF." })
+];
+var FIXED_COSTS = [
+  { code: "enfermeria", name: "Enfermer\xEDa", amountCents: 25e3, chargeOnce: true, always: true },
+  { code: "anestesia", name: "Anestesia", amountCents: 45e3, chargeOnce: true, always: true },
+  { code: "prenda", name: "Prenda", amountCents: 8e3, chargeOnce: true, always: false },
+  { code: "analiticas", name: "Anal\xEDticas", amountCents: 12e3, chargeOnce: true, always: false },
+  { code: "masajes", name: "Bono 8 masajes", amountCents: 4e4, chargeOnce: true, always: false }
+];
+var PROSTHESES = [
+  { code: "estandar", name: "Pr\xF3tesis est\xE1ndar", amountCents: 79e3, ivaConfirmed: true },
+  { code: "blite", name: "Pr\xF3tesis B-Lite", amountCents: 17e4, ivaConfirmed: true }
+];
+var TECHNOLOGIES = [
+  {
+    code: "microaire",
+    name: "Microaire",
+    amountCents: 4e4,
+    note: "100 \u20AC para cada socio.",
+    splits: [
+      { partnerName: "Juan Caicedo", amountCents: 1e4 },
+      { partnerName: "Dr. Oswaldo Artieda", amountCents: 1e4 },
+      { partnerName: "Lic. Rosario Naranjo", amountCents: 1e4 },
+      { partnerName: "Dr. Deivys Higuerey", amountCents: 1e4 }
+    ]
+  },
+  {
+    code: "vaser",
+    name: "VASER",
+    amountCents: 45e3,
+    note: "150 \u20AC para cada socio.",
+    splits: [
+      { partnerName: "Juan Caicedo", amountCents: 15e3 },
+      { partnerName: "Dr. Oscar Blanco", amountCents: 15e3 },
+      { partnerName: "Dr. Oswaldo Artieda", amountCents: 15e3 }
+    ]
+  },
+  {
+    code: "renuvion",
+    name: "Renuvion",
+    amountCents: 6e4,
+    note: "150 \u20AC para cada socio. La pieza de mano va aparte.",
+    splits: [
+      { partnerName: "Juan Caicedo", amountCents: 15e3 },
+      { partnerName: "Dr. Oswaldo Artieda", amountCents: 15e3 },
+      { partnerName: "Lic. Rosario Naranjo", amountCents: 15e3 },
+      { partnerName: "Eduardo Salas", amountCents: 15e3 }
+    ]
+  },
+  {
+    code: "renuvion_pieza",
+    name: "Renuvion, pieza de mano (cirug\xEDa grande)",
+    amountCents: 5e4,
+    note: "Solo en cirug\xEDa grande. En cirug\xEDa peque\xF1a no se incluye. La cobra Corpor Clinic S.L.",
+    splits: [{ partnerName: "Corpor Clinic S.L.", amountCents: 5e4 }]
+  }
+];
+var PROFESSIONALS = [
+  { id: "blanco", name: "Dr. Oscar Blanco", role: "cirujano_principal" },
+  { id: "higuerey", name: "Dr. Deivys Higuerey", role: "ayudante" },
+  { id: "salas", name: "Eduardo Salas", role: "ayudante_alternativo" },
+  { id: "artieda", name: "Dr. Oswaldo Artieda", role: "anestesista" },
+  { id: "eva", name: "Lic. Eva Guerrero", role: "enfermeria" },
+  { id: "rosario", name: "Lic. Rosario Naranjo", role: "enfermeria_alternativa" },
+  { id: "juan", name: "Juan Caicedo", role: "tecnologia" },
+  { id: "corpoclinic", name: "Corpor Clinic S.L.", role: "proveedor_tecnologia" }
+];
+var CATALOG_VALID_FROM = "2024-01-01";
+var PARAMETER_SEED = [
+  { key: "margen_defecto", value: "0.20", validFrom: CATALOG_VALID_FROM, note: "Margen por defecto confirmado: 20%. Se puede cambiar en cada presupuesto." },
+  { key: "iva", value: "0.21", validFrom: CATALOG_VALID_FROM, note: "IVA del baremo VITHAS y del precio al paciente." },
+  { key: "factor_honorarios", value: "1,0.7,0.7", validFrom: CATALOG_VALID_FROM, note: "100% del procedimiento de mayor coste y 70% del 2.\xBA y del 3.\xBA." },
+  { key: "factor_quirofano", value: "1,0.5,0.5", validFrom: CATALOG_VALID_FROM, note: "100% del m\xE1s caro y 50% de cada adicional." },
+  { key: "recargo_aditivo", value: "0.25", validFrom: CATALOG_VALID_FROM, note: "Enfermer\xEDa y anestesia: base + 25% de la base por cada procedimiento adicional." },
+  { key: "incremento_vithas", value: "0.05", validFrom: "2025-01-01", note: "Subida anual 2025 sobre el baremo 2024." },
+  { key: "incremento_vithas", value: "0.04", validFrom: "2026-01-01", note: "Subida anual 2026. Factor 1,05 \xD7 1,04." },
+  { key: "anticipo_minimo", value: "0.30", validFrom: CATALOG_VALID_FROM, note: "Anticipo m\xEDnimo: 30% del precio final." },
+  { key: "plazo_saldo_dias", value: "7", validFrom: CATALOG_VALID_FROM, note: "El saldo, o el total, se paga 7 d\xEDas antes de la cirug\xEDa." },
+  { key: "validez_dias", value: "30", validFrom: CATALOG_VALID_FROM, note: "Validez orientativa del presupuesto." },
+  { key: "redondeo_comercial", value: "50", validFrom: CATALOG_VALID_FROM, note: "El precio final se redondea siempre hacia arriba al siguiente m\xFAltiplo. 50 \u20AC por defecto; 100 \u20AC permitido." },
+  { key: "dias_factura_pendiente", value: "15", validFrom: CATALOG_VALID_FROM, note: "Aviso si faltan facturas 15 d\xEDas despu\xE9s de la cirug\xEDa." },
+  { key: "margen_alerta", value: "0.15", validFrom: CATALOG_VALID_FROM, note: "Ejemplo del documento: avisar si el margen real baja del 15%." },
+  { key: "efectivo_maximo", value: "1000", validFrom: CATALOG_VALID_FROM, note: "Un cobro en efectivo de 1.000 \u20AC o m\xE1s se bloquea." },
+  { key: "beneficiario_pieza_renuvion", value: "Corpor Clinic S.L.", validFrom: CATALOG_VALID_FROM, note: "Cobra los 500 \u20AC de la pieza de mano en cirug\xEDa grande. En cirug\xEDa peque\xF1a no se incluye." }
+];
+var SURGERY_STATES = [
+  "presupuestada",
+  "aceptada",
+  "programada",
+  "realizada",
+  "cobrada",
+  "liquidada",
+  "cancelada"
+];
+var SURGERY_STATE_LABEL = {
+  presupuestada: "Presupuestada",
+  aceptada: "Aceptada",
+  programada: "Programada",
+  realizada: "Realizada",
+  cobrada: "Cobrada",
+  liquidada: "Liquidada",
+  cancelada: "Cancelada"
+};
+
+// src/domain/money.ts
+function roundHalfUp(numerator, denominator) {
+  if (!Number.isInteger(numerator) || !Number.isInteger(denominator) || denominator <= 0) {
+    throw new Error("El redondeo solo admite enteros y un divisor positivo.");
+  }
+  const negative = numerator < 0;
+  const absolute = Math.abs(numerator);
+  const quotient = Math.floor(absolute / denominator);
+  const remainder = absolute % denominator;
+  const rounded = remainder * 2 >= denominator ? quotient + 1 : quotient;
+  return negative ? -rounded : rounded;
+}
+function decimalToBps(value) {
+  const trimmed = value.trim();
+  if (!/^-?\d+(\.\d{1,4})?$/.test(trimmed)) {
+    throw new Error(`Decimal no v\xE1lido: ${value}`);
+  }
+  const negative = trimmed.startsWith("-");
+  const raw = negative ? trimmed.slice(1) : trimmed;
+  const [whole, fraction = ""] = raw.split(".");
+  const bps = Number(whole) * 1e4 + Number((fraction + "0000").slice(0, 4));
+  return negative ? -bps : bps;
+}
+function parseEurosToCents(input) {
+  const compact = input.trim().replace(/\s/g, "").replace("\u20AC", "");
+  const normalized = compact.includes(",") ? compact.replace(/\./g, "").replace(",", ".") : compact;
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    throw new Error("El importe debe ser un n\xFAmero en euros con hasta 2 decimales.");
+  }
+  const [whole, fraction = ""] = normalized.split(".");
+  return Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
+}
+function formatEurosFromCents(cents) {
+  return new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: "EUR",
+    useGrouping: true
+  }).format(cents / 100);
+}
+function formatDateES(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+function todayMadrid(now = /* @__PURE__ */ new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+}
+function shiftDays(iso, days) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) throw new Error("Fecha no v\xE1lida.");
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  date.setUTCDate(date.getUTCDate() + days);
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function isIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+// src/domain/surgery.ts
+var CASH_LIMIT_CENTS = 1e5;
+function buildPaymentPlan(priceCents, surgeryOn, depositBps = 3e3, daysBefore = 7, depositCents) {
+  const deposit = depositCents ?? roundHalfUp(priceCents * depositBps, 1e4);
+  return [
+    { concept: "anticipo", amountCents: deposit, dueOn: null },
+    {
+      concept: "saldo",
+      amountCents: priceCents - deposit,
+      dueOn: surgeryOn ? shiftDays(surgeryOn, -daysBefore) : null
+    }
+  ];
+}
+function paymentPosition(priceCents, plan, payments, today) {
+  const paid = payments.reduce((sum, payment) => sum + payment.amountCents, 0);
+  const pendingCents = priceCents - paid;
+  const paidByConcept = /* @__PURE__ */ new Map();
+  for (const payment of payments) {
+    paidByConcept.set(payment.concept, (paidByConcept.get(payment.concept) ?? 0) + payment.amountCents);
+  }
+  const overdue = plan.filter((line) => {
+    if (!line.dueOn || line.dueOn >= today) return false;
+    return (paidByConcept.get(line.concept) ?? 0) < line.amountCents;
+  });
+  return { paidCents: paid, pendingCents, overdue };
+}
+function plannedPayouts(lines, people) {
+  const out = [];
+  const push = (beneficiaryName, kind, plannedCents, note) => {
+    if (plannedCents <= 0) return;
+    out.push({ beneficiaryName, kind, plannedCents, note: note ?? null });
+  };
+  const sum = (kind) => lines.filter((line) => line.kind === kind).reduce((total, line) => total + line.costCents, 0);
+  push(people.surgeon, "cirujano", sum("cirujano"));
+  push(people.assistant, "ayudante", sum("ayudante"));
+  push(people.anaesthesia, "anestesista", sum("anestesista"));
+  push(people.nursing, "enfermera", sum("enfermera"));
+  push("VITHAS", "quirofano", sum("quirofano"), "Quir\xF3fano previsto. La factura real sustituye este importe en el margen.");
+  for (const line of lines.filter((item) => item.kind === "tecnologia")) {
+    const raw = line.detail.splitsJson;
+    if (typeof raw === "string" && raw) {
+      const splits = JSON.parse(raw);
+      for (const split of splits) push(split.partnerName, "tecnologia", split.amountCents, line.label);
+    } else {
+      push(line.label, "tecnologia", line.costCents);
+    }
+  }
+  for (const line of lines.filter((item) => item.kind === "protesis")) {
+    push("Proveedor de pr\xF3tesis", "protesis", line.costCents, line.label);
+  }
+  for (const line of lines.filter((item) => item.kind === "coste_fijo")) {
+    push(line.label, "coste_fijo", line.costCents);
+  }
+  return out;
+}
+function marginComparison(input) {
+  const revenueExVatCents = roundHalfUp(input.priceCents * 1e4, 1e4 + input.ivaBps);
+  const plannedCostCents = input.payouts.reduce((sum, payout) => sum + payout.plannedCents, 0);
+  const actualCostCents = input.payouts.reduce((sum, payout) => {
+    if (payout.kind === "quirofano") return sum + (payout.invoiceCents ?? payout.plannedCents);
+    return sum + (payout.paidCents > 0 ? payout.paidCents : payout.plannedCents);
+  }, 0);
+  return {
+    revenueExVatCents,
+    plannedCostCents,
+    actualCostCents,
+    plannedMarginCents: revenueExVatCents - plannedCostCents,
+    actualMarginCents: revenueExVatCents - actualCostCents,
+    vithasInvoiceMissing: input.payouts.some((payout) => payout.kind === "quirofano" && payout.invoiceCents == null)
+  };
+}
+function payoutCashStatus(plannedCents, paidCents) {
+  if (paidCents <= 0) return "pendiente";
+  if (paidCents < plannedCents) return "parcial";
+  return "pagado";
+}
+
+// src/domain/dashboard.ts
+function daysAfter(from, to) {
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  return Math.round((end - start) / 864e5);
+}
+var done = /* @__PURE__ */ new Set(["realizada", "cobrada", "liquidada", "cancelada"]);
+function buildDashboard(input) {
+  const active = input.surgeries.filter((surgery) => surgery.state !== "cancelada");
+  const positioned = active.map((surgery) => ({
+    surgery,
+    position: paymentPosition(surgery.priceCents, surgery.plan, surgery.payments, input.today)
+  }));
+  const upcoming = positioned.filter(({ surgery }) => surgery.scheduledOn && surgery.scheduledOn >= input.today && !done.has(surgery.state)).sort((a, b) => (a.surgery.scheduledOn ?? "").localeCompare(b.surgery.scheduledOn ?? "")).map(({ surgery, position }) => ({
+    id: surgery.id,
+    number: surgery.number,
+    patientName: surgery.patientName,
+    state: surgery.state,
+    scheduledOn: surgery.scheduledOn ?? "",
+    priceCents: surgery.priceCents,
+    pendingCents: position.pendingCents
+  }));
+  const pendingCollections = positioned.filter(({ position }) => position.pendingCents > 0).map(({ surgery, position }) => ({
+    id: surgery.id,
+    number: surgery.number,
+    patientName: surgery.patientName,
+    state: surgery.state,
+    scheduledOn: surgery.scheduledOn,
+    pendingCents: position.pendingCents,
+    priceCents: surgery.priceCents
+  }));
+  const overdue = positioned.flatMap(
+    ({ surgery, position }) => position.overdue.map((line) => ({
+      id: surgery.id,
+      number: surgery.number,
+      patientName: surgery.patientName,
+      concept: line.concept,
+      dueOn: line.dueOn ?? "",
+      amountCents: line.amountCents
+    }))
+  );
+  const payoutMap = /* @__PURE__ */ new Map();
+  const missingInvoices = [];
+  const lowMargin = [];
+  const months = /* @__PURE__ */ new Map();
+  for (const surgery of active) {
+    for (const payout of surgery.payouts) {
+      const basis = payout.kind === "quirofano" && payout.invoiceCents != null ? payout.invoiceCents : payout.plannedCents;
+      const pending = Math.max(0, basis - payout.paidCents);
+      if (pending <= 0) continue;
+      const current = payoutMap.get(payout.beneficiaryName) ?? { beneficiaryName: payout.beneficiaryName, pendingCents: 0, count: 0 };
+      current.pendingCents += pending;
+      current.count += 1;
+      payoutMap.set(payout.beneficiaryName, current);
+    }
+    const theatre = surgery.payouts.find((payout) => payout.kind === "quirofano");
+    if (theatre && theatre.invoiceCents == null && surgery.scheduledOn && surgery.scheduledOn < input.today) {
+      const days = daysAfter(surgery.scheduledOn, input.today);
+      missingInvoices.push({
+        id: surgery.id,
+        number: surgery.number,
+        patientName: surgery.patientName,
+        scheduledOn: surgery.scheduledOn,
+        days,
+        urgent: days >= input.invoiceAfterDays
+      });
+    }
+    const comparison = marginComparison({
+      priceCents: surgery.priceCents,
+      ivaBps: 2100,
+      payouts: surgery.payouts.map((payout) => ({
+        kind: payout.kind,
+        plannedCents: payout.plannedCents,
+        paidCents: payout.paidCents,
+        invoiceCents: payout.invoiceCents
+      }))
+    });
+    if (surgery.scheduledOn) {
+      const month = surgery.scheduledOn.slice(0, 7);
+      const bucket = months.get(month) ?? { month, plannedCents: 0, actualCents: 0 };
+      bucket.plannedCents += comparison.plannedMarginCents;
+      bucket.actualCents += comparison.actualMarginCents;
+      months.set(month, bucket);
+    }
+    const rateBps = comparison.revenueExVatCents > 0 ? Math.round(comparison.actualMarginCents * 1e4 / comparison.revenueExVatCents) : 0;
+    if (surgery.scheduledOn && surgery.scheduledOn < input.today && rateBps < input.marginAlertBps) {
+      lowMargin.push({
+        id: surgery.id,
+        number: surgery.number,
+        patientName: surgery.patientName,
+        marginCents: comparison.actualMarginCents,
+        rateBps
+      });
+    }
+  }
+  const alerts = [];
+  for (const item of overdue) {
+    alerts.push({
+      key: `cobro:${item.id}:${item.concept}`,
+      audience: "todos",
+      title: `Cobro vencido \xB7 ${item.number}`,
+      detail: `${item.patientName}: el ${item.concept} venci\xF3 y sigue pendiente.`,
+      href: `/cirugias/${item.id}`
+    });
+  }
+  for (const item of upcoming.filter((row2) => row2.pendingCents > 0 && daysAfter(input.today, row2.scheduledOn) <= 14)) {
+    alerts.push({
+      key: `reserva:${item.id}`,
+      audience: "todos",
+      title: `Cirug\xEDa pr\xF3xima con saldo \xB7 ${item.number}`,
+      detail: `${item.patientName} tiene importe pendiente y la cirug\xEDa es dentro de 14 d\xEDas.`,
+      href: `/cirugias/${item.id}`
+    });
+  }
+  for (const item of missingInvoices) {
+    alerts.push({
+      key: `factura:${item.id}`,
+      audience: "direccion",
+      title: `Factura de quir\xF3fano pendiente \xB7 ${item.number}`,
+      detail: item.urgent ? `${item.patientName}: han pasado ${item.days} d\xEDas desde la cirug\xEDa y no hay factura.` : `${item.patientName}: la cirug\xEDa ya tuvo lugar y la factura a\xFAn no est\xE1 anotada.`,
+      href: `/cirugias/${item.id}`
+    });
+  }
+  for (const surgery of active) {
+    if (!surgery.scheduledOn || surgery.scheduledOn >= input.today) continue;
+    const pending = surgery.payouts.reduce((sum, payout) => {
+      const basis = payout.kind === "quirofano" && payout.invoiceCents != null ? payout.invoiceCents : payout.plannedCents;
+      return sum + Math.max(0, basis - payout.paidCents);
+    }, 0);
+    if (pending > 0) {
+      alerts.push({
+        key: `liquidacion:${surgery.id}`,
+        audience: "direccion",
+        title: `Pagos internos pendientes \xB7 ${surgery.number}`,
+        detail: `${surgery.patientName}: quedan pagos a beneficiarios despu\xE9s de la fecha de cirug\xEDa.`,
+        href: `/cirugias/${surgery.id}`
+      });
+    }
+  }
+  for (const item of lowMargin) {
+    alerts.push({
+      key: `margen:${item.id}`,
+      audience: "direccion",
+      title: `Margen por debajo del aviso \xB7 ${item.number}`,
+      detail: `${item.patientName}: el margen real queda por debajo del umbral.`,
+      href: `/cirugias/${item.id}`
+    });
+  }
+  return {
+    upcoming,
+    pendingCollections,
+    overdue,
+    alerts,
+    pendingPayouts: [...payoutMap.values()].sort((a, b) => b.pendingCents - a.pendingCents),
+    missingInvoices,
+    lowMargin,
+    months: [...months.values()].sort((a, b) => a.month.localeCompare(b.month))
+  };
+}
+function dashboardForRole(board, role) {
+  const alerts = board.alerts.filter((alert) => role === "direccion" || alert.audience === "todos");
+  if (role === "direccion") return { ...board, alerts, internal: true };
+  return {
+    upcoming: board.upcoming,
+    pendingCollections: board.pendingCollections,
+    overdue: board.overdue,
+    alerts,
+    internal: false
+  };
+}
+
+// src/domain/holded.ts
+var HOLDED_COLUMNS = [
+  "Fecha",
+  "Contacto",
+  "NIF",
+  "Concepto",
+  "Base",
+  "IVA",
+  "Total",
+  "Forma de pago",
+  "Referencia"
+];
+function splitIncludedVat(totalCents, ivaBps) {
+  if (ivaBps <= 0) return { baseCents: totalCents, ivaCents: 0 };
+  const baseCents = roundHalfUp(totalCents * 1e4, 1e4 + ivaBps);
+  return { baseCents, ivaCents: totalCents - baseCents };
+}
+function vatBpsForPayout(kind) {
+  return kind === "quirofano" || kind === "protesis" ? 2100 : 0;
+}
+var METHOD_LABEL = {
+  transferencia: "Transferencia",
+  tarjeta: "Tarjeta",
+  bizum: "Bizum",
+  efectivo: "Efectivo"
+};
+var CONCEPT_LABEL = {
+  anticipo: "Anticipo",
+  saldo: "Saldo",
+  otro: "Otro cobro"
+};
+var KIND_LABEL = {
+  cirujano: "Cirujano",
+  ayudante: "Ayudante",
+  anestesista: "Anestesia",
+  enfermera: "Enfermer\xEDa",
+  quirofano: "Quir\xF3fano",
+  tecnologia: "Tecnolog\xEDa",
+  protesis: "Pr\xF3tesis",
+  coste_fijo: "Material"
+};
+function methodLabel(method) {
+  if (!method) return "";
+  return METHOD_LABEL[method] ?? method;
+}
+function inDateRange(iso, from, to) {
+  if (from && iso < from) return false;
+  if (to && iso > to) return false;
+  return true;
+}
+function incomeRows(sources, from, to) {
+  return sources.filter((source) => inDateRange(source.paidOn, from, to)).map((source) => {
+    const split = splitIncludedVat(source.amountCents, 2100);
+    const concept = CONCEPT_LABEL[source.concept] ?? source.concept;
+    return {
+      date: source.paidOn,
+      contact: source.patientName,
+      nif: source.nif,
+      concept: `${concept} \xB7 ${source.surgeryNumber}`,
+      baseCents: split.baseCents,
+      ivaCents: split.ivaCents,
+      totalCents: source.amountCents,
+      method: methodLabel(source.method),
+      reference: source.surgeryNumber
+    };
+  });
+}
+function expenseRows(sources, from, to) {
+  return sources.filter((source) => inDateRange(source.paidOn, from, to)).map((source) => {
+    const split = splitIncludedVat(source.amountCents, vatBpsForPayout(source.kind));
+    const kind = KIND_LABEL[source.kind] ?? source.kind;
+    return {
+      date: source.paidOn,
+      contact: source.beneficiaryName,
+      nif: source.nif,
+      concept: `${kind} \xB7 ${source.surgeryNumber}`,
+      baseCents: split.baseCents,
+      ivaCents: split.ivaCents,
+      totalCents: source.amountCents,
+      method: methodLabel(source.method),
+      reference: source.surgeryNumber
+    };
+  });
+}
+function holdedTotals(rows) {
+  return rows.reduce(
+    (sum, row2) => ({
+      baseCents: sum.baseCents + row2.baseCents,
+      ivaCents: sum.ivaCents + row2.ivaCents,
+      totalCents: sum.totalCents + row2.totalCents
+    }),
+    { baseCents: 0, ivaCents: 0, totalCents: 0 }
+  );
+}
+function csvAmount(cents) {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+function csvField(value) {
+  if (/[;"\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
+  return value;
+}
+function holdedToCsv(rows) {
+  const lines = [HOLDED_COLUMNS.join(";")];
+  for (const row2 of rows) {
+    lines.push(
+      [
+        formatDateES(row2.date),
+        row2.contact,
+        row2.nif,
+        row2.concept,
+        csvAmount(row2.baseCents),
+        csvAmount(row2.ivaCents),
+        csvAmount(row2.totalCents),
+        row2.method,
+        row2.reference
+      ].map(csvField).join(";")
+    );
+  }
+  return `\uFEFF${lines.join("\r\n")}\r
+`;
+}
+
+// src/domain/patient-quote.ts
+function balanceDueOn(surgeryOn) {
+  return surgeryOn ? shiftDays(surgeryOn, -7) : null;
+}
+function escapeHtml(value) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+function patientQuoteHtml(quote) {
+  const due = balanceDueOn(quote.surgeryOn);
+  const procedures = quote.procedures.length > 0 ? quote.procedures.map((name) => `<li>${escapeHtml(name)}</li>`).join("") : "<li>Procedimiento a confirmar</li>";
+  const contact = [quote.dni ? `DNI ${escapeHtml(quote.dni)}` : "", escapeHtml(quote.phone), escapeHtml(quote.email)].filter(Boolean).join(" \xB7 ");
+  const surgeryLine = quote.surgeryOn ? `Fecha prevista de la cirug\xEDa: ${formatDateES(quote.surgeryOn)}. El saldo se paga como tarde el ${due ? formatDateES(due) : ""}.` : "La fecha de la cirug\xEDa se indica al reservar. El saldo se paga una semana antes de esa fecha.";
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>Presupuesto ${escapeHtml(quote.number)} \xB7 Art Esthetic Clinic</title>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-:root{
-  --bg:#0b0d10;--s1:#111318;--s2:#181b22;--s3:#1e222b;
-  --bd:#2c3140;--bd2:#363d50;
-  --tx:#eef0f4;--tx2:#8892a4;--tx3:#525c70;
-  --gold:#c9a86c;--gold2:#e2c28a;--gold3:#8a6e3e;
-  --green:#34d17a;--gbg:rgba(52,209,122,.1);--gbd:rgba(52,209,122,.25);
-  --red:#e05555;--rbg:rgba(224,85,85,.1);--rbd:rgba(224,85,85,.25);
-  --amber:#f0a830;--abg:rgba(240,168,48,.1);--abd:rgba(240,168,48,.25);
-  --blue:#5b8cf0;--bbg:rgba(91,140,240,.1);--bbd:rgba(91,140,240,.25);
-  --r:6px;--rl:10px;--rx:14px;
-}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.55;min-height:100vh;}
-/* HEADER */
-header{background:var(--s1);border-bottom:1px solid var(--bd);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;position:sticky;top:0;z-index:100;}
-.brand{display:flex;align-items:center;gap:10px;}
-.bmark{width:30px;height:30px;background:linear-gradient(135deg,var(--gold),var(--gold3));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0b0d10;}
-.bname{font-size:13px;font-weight:600;letter-spacing:.04em;}
-.bsub{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;}
-/* NAV */
-nav{background:var(--s1);border-bottom:1px solid var(--bd);display:flex;padding:0 1.25rem;overflow-x:auto;scrollbar-width:none;}
-nav::-webkit-scrollbar{display:none;}
-.nb{background:none;border:none;border-bottom:2px solid transparent;padding:10px 13px;font-size:12px;font-weight:500;color:var(--tx3);cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:all .15s;}
-.nb:hover{color:var(--tx2);}
-.nb.on{color:var(--gold);border-bottom-color:var(--gold);}
-/* PAGES */
-.pg{display:none;padding:1.25rem;min-height:calc(100vh - 96px);}
-.pg.on{display:block;}
-/* FORM */
-.fwrap{background:var(--s1);border:1px solid var(--bd2);border-radius:var(--rx);padding:1.25rem;margin-bottom:14px;display:none;}
-.fwrap.on{display:block;}
-/* CARDS */
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:1rem 1.125rem;margin-bottom:8px;}
-.ctit{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
-/* STATS */
-.sg{display:grid;gap:8px;margin-bottom:14px;}
-.s4{grid-template-columns:repeat(4,1fr);}
-.s3{grid-template-columns:repeat(3,1fr);}
-.s2{grid-template-columns:1fr 1fr;}
-.st{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:.875rem 1rem;position:relative;overflow:hidden;}
-.st::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-.stg::before{background:linear-gradient(90deg,var(--gold),var(--gold3));}
-.stok::before{background:var(--green);}
-.ster::before{background:var(--red);}
-.stb::before{background:var(--blue);}
-.sta::before{background:var(--amber);}
-.sl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;}
-.sv{font-size:20px;font-weight:600;line-height:1;}
-.ssb{font-size:11px;color:var(--tx3);margin-top:3px;}
-/* FORM ELEMENTS */
-.row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
-.col{flex:1;min-width:110px;}
-.lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
-input,select,textarea{background:var(--s3);border:1px solid var(--bd);border-radius:var(--r);padding:8px 10px;font-size:13px;color:var(--tx);width:100%;font-family:'DM Sans',sans-serif;transition:border-color .15s;}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,168,108,.12);}
-select option{background:var(--s2);}
-.div{height:1px;background:var(--bd);margin:12px 0;}
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:13px;font-weight:500;border:1px solid var(--bd2);border-radius:var(--r);cursor:pointer;background:var(--s2);color:var(--tx2);font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;}
-.btn:hover{border-color:var(--gold);color:var(--gold);}
-.btnp{background:var(--gold);color:#0b0d10;border-color:var(--gold);font-weight:600;}
-.btnp:hover{background:var(--gold2);color:#0b0d10;}
-.btng{background:var(--gbg);color:var(--green);border-color:var(--gbd);}
-.btnr{background:var(--rbg);color:var(--red);border-color:var(--rbd);}
-.btna{background:var(--abg);color:var(--amber);border-color:var(--abd);}
-.btnb{background:var(--bbg);color:var(--blue);border-color:var(--bbd);}
-.btnsm{padding:4px 10px;font-size:12px;}
-.btnxs{padding:2px 8px;font-size:11px;border-radius:5px;}
-/* BADGES */
-.bx{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;font-size:10px;font-weight:600;border-radius:20px;}
-.bx::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;}
-.bok{background:var(--gbg);color:var(--green);border:1px solid var(--gbd);}.bok::before{background:var(--green);}
-.bpend{background:var(--abg);color:var(--amber);border:1px solid var(--abd);}.bpend::before{background:var(--amber);}
-.bblue{background:var(--bbg);color:var(--blue);border:1px solid var(--bbd);}.bblue::before{background:var(--blue);}
-.bgray{background:var(--s3);color:var(--tx2);border:1px solid var(--bd);}.bgray::before{background:var(--tx3);}
-.bred{background:var(--rbg);color:var(--red);border:1px solid var(--rbd);}.bred::before{background:var(--red);}
-.bgold{background:rgba(201,168,108,.12);color:var(--gold);border:1px solid rgba(201,168,108,.25);}.bgold::before{background:var(--gold);}
-/* CHIPS */
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;margin:2px;}
-.ch1{background:var(--gbg);color:var(--green);border:1px solid var(--gbd);}
-.ch2{background:var(--abg);color:var(--amber);border:1px solid var(--abd);}
-.ch3{background:var(--rbg);color:var(--red);border:1px solid var(--rbd);}
-.chip .rm{cursor:pointer;opacity:.6;font-size:14px;line-height:1;}
-/* ALERTS */
-.alert{padding:9px 12px;border-radius:var(--r);font-size:12px;margin:8px 0;border:1px solid;}
-.aok{background:var(--gbg);color:var(--green);border-color:var(--gbd);}
-.awk{background:var(--abg);color:var(--amber);border-color:var(--abd);}
-.ard{background:var(--rbg);color:var(--red);border-color:var(--rbd);}
-.ablue{background:var(--bbg);color:var(--blue);border-color:var(--bbd);}
-/* INTERVENTION CARDS */
-.cc{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:8px;overflow:hidden;transition:border-color .15s;}
-.cc:hover{border-color:var(--bd2);}
-.cch{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;}
-.cch:hover{background:var(--s2);}
-.cav{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--gold3),var(--gold));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0b0d10;flex-shrink:0;}
-.ccb{display:none;border-top:1px solid var(--bd);}
-.cc.op .ccb{display:block;}
-.sec{padding:11px 13px;}
-.sec+.sec{border-top:1px solid var(--bd);}
-.sect{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
-/* ESTADO FLOW */
-.flow{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px;}
-.fs{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:500;cursor:pointer;border:1px solid var(--bd);color:var(--tx3);background:var(--s3);transition:all .15s;}
-.fs.done{color:var(--green);background:var(--gbg);border-color:var(--gbd);}
-.fs.cur{color:var(--gold);background:rgba(201,168,108,.1);border-color:rgba(201,168,108,.3);}
-/* GRIDS */
-.cgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--s3);border-radius:var(--r);padding:10px;margin-bottom:6px;}
-.cgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--s3);border-radius:var(--r);padding:10px;margin-bottom:6px;}
-.clbl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
-.cval{font-size:14px;font-weight:600;font-family:'DM Mono',monospace;}
-/* SALDO BOX */
-.sbox{background:var(--s3);border-radius:var(--r);padding:10px;margin-bottom:6px;}
-.srow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px;border-bottom:1px solid var(--bd);}
-.srow:last-child{border-bottom:none;font-weight:600;font-size:13px;padding-top:6px;margin-top:2px;}
-/* HONOR ROW */
-.hrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px;}
-.hrow:last-child{border-bottom:none;}
-.hm{font-weight:600;color:var(--gold);font-family:'DM Mono',monospace;}
-/* PAGOS */
-.pago-item{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:var(--r);background:var(--s3);margin-bottom:5px;font-size:12px;}
-/* TABLE */
-table{width:100%;border-collapse:collapse;font-size:12px;}
-th{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;text-align:left;background:var(--s3);border-bottom:1px solid var(--bd);}
-td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;}
-tr:last-child td{border-bottom:none;}
-tbody tr:hover td{background:var(--s2);}
-/* CALENDAR */
-.cal{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
-.calg7{display:grid;grid-template-columns:repeat(7,1fr);}
-.caldh{text-align:center;font-size:10px;font-weight:600;color:var(--tx3);padding:7px 0;border-bottom:1px solid var(--bd);text-transform:uppercase;letter-spacing:.05em;}
-.calc{min-height:62px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:4px 5px;}
-.calc:nth-child(7n){border-right:none;}
-.calc:hover{background:var(--s2);}
-.calc.tod{background:rgba(201,168,108,.06);}
-.calc.oth{opacity:.3;}
-.caln{font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:2px;}
-.calc.tod .caln{color:var(--gold);}
-.calev{font-size:9px;background:var(--abg);color:var(--amber);border-radius:3px;padding:1px 5px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.calev.ret{background:var(--bbg);color:var(--blue);}
-/* ALERT ITEM */
-.alert-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r);margin-bottom:6px;border:1px solid;}
-.ai-ok{background:var(--gbg);border-color:var(--gbd);}
-.ai-warn{background:var(--abg);border-color:var(--abd);}
-.ai-red{background:var(--rbg);border-color:var(--rbd);}
-.ai-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
-.ai-text{font-size:12px;color:var(--tx2);}
-.ai-text b{color:var(--tx);font-weight:600;}
-/* MODAL */
-.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:1rem;}
-.mo.on{display:flex;}
-.mbox{background:var(--s1);border:1px solid var(--bd2);border-radius:var(--rx);width:100%;max-width:400px;padding:1.5rem;box-shadow:0 8px 40px rgba(0,0,0,.6);}
-.mtit{font-size:14px;font-weight:600;margin-bottom:16px;}
-/* PRESUPUESTO PRINT */
-@media print{
-  body{background:#fff;color:#000;}
-  header,nav,.nb,.btn,#no-print{display:none!important;}
-  .print-only{display:block!important;}
-  .pg{padding:0;}
-}
-.print-only{display:none;}
-/* MISC */
-.mono{font-family:'DM Mono',monospace;}
-.gold{color:var(--gold);}
-.green{color:var(--green);}
-.red{color:var(--red);}
-.amber{color:var(--amber);}
-.empty{text-align:center;padding:3rem 1rem;color:var(--tx3);}
-.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-@media(max-width:680px){.s4{grid-template-columns:1fr 1fr;}.s3{grid-template-columns:1fr 1fr;}.cgrid{grid-template-columns:1fr 1fr;}.row{flex-direction:column;}}
+  @page { size: A4; margin: 18mm; }
+  body { margin: 0; background: #f4efe8; color: #1c1915; font-family: "Source Sans 3", "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; }
+  header { background: #0f223d; color: #f7f1e6; padding: 28px 36px 22px; }
+  .brand { letter-spacing: 0.28em; text-transform: uppercase; color: #c5ad83; font-size: 12px; margin: 0; }
+  h1 { font-family: "Palatino Linotype", Palatino, serif; font-weight: 500; font-size: 36px; margin: 8px 0 0; }
+  .gold { height: 4px; background: #c5ad83; }
+  section { padding: 22px 36px; }
+  h2 { font-family: "Palatino Linotype", Palatino, serif; color: #0f223d; font-size: 22px; margin: 0 0 8px; }
+  .price { background: #0f223d; color: #f7f1e6; padding: 22px 36px; }
+  .price strong { font-family: "Palatino Linotype", Palatino, serif; font-size: 42px; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 0; border-bottom: 1px solid #e4dacb; font-size: 15px; }
+  ol { margin: 8px 0 0; padding-left: 18px; }
+  li { margin: 4px 0; }
+  footer { padding: 8px 36px 28px; color: #6d645b; font-size: 12px; }
 </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    <div class="bmark">AE</div>
-    <div><div class="bname">ART ESTHETIC CLINIC</div><div class="bsub">Control Quirúrgico</div></div>
+<main>
+  <header>
+    <p class="brand">Art Esthetic Clinic \xB7 Valencia</p>
+    <h1>Presupuesto</h1>
+    <p>${escapeHtml(quote.number)} \xB7 emitido el ${formatDateES(quote.issuedOn)}</p>
+  </header>
+  <div class="gold"></div>
+  <section>
+    <h2>${escapeHtml(quote.patientName)}</h2>
+    <p>${contact || "Sin datos de contacto"}</p>
+    <h2>Procedimientos</h2>
+    <ul>${procedures}</ul>
+  </section>
+  <div class="price">
+    <p class="brand">Precio final, IVA incluido</p>
+    <strong>${formatEurosFromCents(quote.priceCents)}</strong>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;">
-    <span id="sync-lbl" style="font-size:11px;color:var(--tx3);margin-right:4px">○ …</span>
-    <button class="btn btnsm btnp" onclick="abrirForm(null)">+ Nueva intervención</button>
-  </div>
-</header>
-
-<nav>
-  <button class="nb on" onclick="showPg('panel',this)">Panel</button>
-  <button class="nb" onclick="showPg('alertas',this)">Alertas</button>
-  <button class="nb" onclick="showPg('calendario',this)">Calendario</button>
-  <button class="nb" onclick="showPg('intervenciones',this)">Intervenciones</button>
-  <button class="nb" onclick="showPg('pacientes',this)">Pacientes</button>
-  <button class="nb" onclick="showPg('honorarios',this)">Honorarios</button>
-  <button class="nb" onclick="showPg('aparatologia',this)">Aparatología</button>
-  <button class="nb" onclick="showPg('quirofano',this)">Quirófano</button>
-  <button class="nb" onclick="showPg('consolidado',this)">Consolidado</button>
-</nav>
-
-<!-- ═══ FORMULARIO NUEVA/EDITAR INTERVENCIÓN ═══ -->
-<div class="fwrap" id="fwrap" style="margin:10px 1.25rem 0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-    <div style="font-size:14px;font-weight:600;" id="ftit">Nueva intervención</div>
-    <button class="btn btnsm" onclick="cerrarForm()">✕ Cerrar</button>
-  </div>
-
-  <div class="row" style="margin-bottom:6px;">
-    <div class="col" style="max-width:260px;">
-      <div class="lbl">Tipo</div>
-      <select id="f-tipo" onchange="onTipo()">
-        <option value="cirugia">Cirugía</option>
-        <option value="retoque">Retoque quirúrgico</option>
-      </select>
-    </div>
-    <div class="col" id="col-retipo" style="display:none;max-width:260px;">
-      <div class="lbl">Tipo de retoque</div>
-      <select id="f-retipo">
-        <option value="r1h">Retoque cicatriz &lt;1h — €441.00</option>
-        <option value="r2h">Retoque 1-2h ambulante — €551.25</option>
-        <option value="rmas2h">Retoque +2h — €937.12</option>
-      </select>
-    </div>
-  </div>
-  <div id="ret-alert" class="alert ablue" style="display:none;">Retoque: profesionales y aparatología a €0. Solo cobra quirófano.</div>
-
-  <div class="div"></div>
-  <div class="ctit">Paciente</div>
-  <div class="row">
-    <div class="col"><div class="lbl">Nombre completo *</div><input type="text" id="f-nom" placeholder="Nombre y apellidos"></div>
-    <div class="col"><div class="lbl">DNI / Pasaporte</div><input type="text" id="f-dni" placeholder="12345678A"></div>
-    <div class="col"><div class="lbl">Fecha intervención *</div><input type="date" id="f-fecha"></div>
-  </div>
-  <div class="row">
-    <div class="col"><div class="lbl">Teléfono</div><input type="tel" id="f-tel" placeholder="+34 600 000 000"></div>
-    <div class="col"><div class="lbl">Email</div><input type="email" id="f-email"></div>
-  </div>
-
-  <div class="div"></div>
-  <div class="ctit">Procedimientos — 1ª al 100%, 2ª al 50% (VITHAS)</div>
-  <div id="chips-area" style="min-height:28px;margin-bottom:8px;"></div>
-  <div id="proc-btns" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;"></div>
-  <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-    <div style="flex:1;min-width:160px;"><div class="lbl">Otro procedimiento</div><input type="text" id="f-potro" placeholder="Nombre del procedimiento"></div>
-    <div style="width:130px;"><div class="lbl">Costo VITHAS (€)</div><input type="number" id="f-potro-p" placeholder="0.00" step="0.01" min="0"></div>
-    <button class="btn btnsm btnb" onclick="addProcOtro()">+ Añadir</button>
-  </div>
-  <div id="quir-est-prev" class="alert awk" style="display:none;margin-top:8px;"></div>
-
-  <div class="div"></div>
-  <div class="ctit">Equipo médico — honorarios a tu criterio</div>
-  <div class="row">
-    <div class="col">
-      <div class="lbl">Cirujano principal *</div>
-      <select id="f-cir" onchange="onCirSel()">
-        <option value="">— Seleccionar —</option>
-        <option value="Dr. Deivys Higuerey">Dr. Deivys Higuerey</option>
-        <option value="Dr. Oscar Blanco">Dr. Oscar Blanco</option>
-        <option value="__otro">Otro...</option>
-      </select>
-    </div>
-    <div class="col" id="cir-otro-c" style="display:none;"><div class="lbl">Nombre</div><input type="text" id="f-cir-n" placeholder="Nombre completo"></div>
-    <div class="col"><div class="lbl">Honorario (€)</div><input type="number" id="f-hcir" placeholder="0.00" step="0.01" min="0"></div>
-  </div>
-  <div class="row">
-    <div class="col">
-      <div class="lbl">Ayudante quirúrgico</div>
-      <select id="f-ay" onchange="onAySel()">
-        <option value="">— Sin ayudante —</option>
-        <option value="Dr. Deivys Higuerey">Dr. Deivys Higuerey</option>
-        <option value="Dr. Oscar Blanco">Dr. Oscar Blanco</option>
-        <option value="__otro">Otro...</option>
-      </select>
-    </div>
-    <div class="col" id="ay-otro-c" style="display:none;"><div class="lbl">Nombre</div><input type="text" id="f-ay-n" placeholder="Nombre completo"></div>
-    <div class="col"><div class="lbl">Honorario (€)</div><input type="number" id="f-hay" placeholder="0.00" step="0.01" min="0"></div>
-  </div>
-  <div class="row">
-    <div class="col">
-      <div class="lbl">Anestesiólogo</div>
-      <select id="f-an" onchange="onAnSel()">
-        <option value="">— Seleccionar —</option>
-        <option value="Dr. Oswaldo Artieda">Dr. Oswaldo Artieda</option>
-        <option value="__otro">Otro...</option>
-      </select>
-    </div>
-    <div class="col" id="an-otro-c" style="display:none;"><div class="lbl">Nombre</div><input type="text" id="f-an-n" placeholder="Nombre completo"></div>
-    <div class="col"><div class="lbl">Honorario (€)</div><input type="number" id="f-han" placeholder="0.00" step="0.01" min="0"></div>
-  </div>
-  <div class="row">
-    <div class="col">
-      <div class="lbl">Enfermera instrumentista</div>
-      <select id="f-ins" onchange="onInsSel()">
-        <option value="">— Seleccionar —</option>
-        <option value="Eva Guerrero">Eva Guerrero</option>
-        <option value="__otro">Otro...</option>
-      </select>
-    </div>
-    <div class="col" id="ins-otro-c" style="display:none;"><div class="lbl">Nombre</div><input type="text" id="f-ins-n" placeholder="Nombre completo"></div>
-    <div class="col"><div class="lbl">Honorario (€)</div><input type="number" id="f-hins" placeholder="0.00" step="0.01" min="0"></div>
-  </div>
-
-  <div class="div"></div>
-  <div class="ctit">Implantes mamarios (si aplica)</div>
-  <div class="row">
-    <div class="col"><div class="lbl">Marca</div>
-      <select id="f-impm"><option value="">— No aplica —</option><option value="Polytech">Polytech</option><option value="Motiva">Motiva</option></select>
-    </div>
-    <div class="col"><div class="lbl">Talla / modelo</div><input type="text" id="f-impt" placeholder="Ej: 300cc Round"></div>
-    <div class="col"><div class="lbl">Costo (€)</div><input type="number" id="f-impc" placeholder="0.00" step="0.01" min="0"></div>
-  </div>
-
-  <div class="div"></div>
-  <div class="ctit">Aparatología</div>
-  <div class="row" style="flex-wrap:wrap;">
-    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--tx2);min-width:200px;"><input type="checkbox" id="f-micro" style="width:14px;height:14px;accent-color:var(--gold);"> Microaire (3×€100)</label>
-    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--tx2);min-width:200px;"><input type="checkbox" id="f-vaser" style="width:14px;height:14px;accent-color:var(--gold);"> VASER (3×€250)</label>
-    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--tx2);min-width:260px;"><input type="checkbox" id="f-renuvion" style="width:14px;height:14px;accent-color:var(--gold);"> Renuvion (4×€250 + Corpor Clinic €927.83)</label>
-  </div>
-
-  <div class="div"></div>
-  <div class="ctit">Quirófano</div>
-  <div class="row">
-    <div class="col">
-      <div class="lbl">Hospital</div>
-      <select id="f-hosp" onchange="onHospSel()">
-        <option value="VITHAS – Virgen del Consuelo">VITHAS – Virgen del Consuelo</option>
-        <option value="__otro">Otro hospital...</option>
-      </select>
-    </div>
-    <div class="col" id="hosp-otro-c" style="display:none;"><div class="lbl">Nombre del hospital</div><input type="text" id="f-hosp-n" placeholder="Nombre"></div>
-    <div class="col"><div class="lbl">Anticipo pagado (€)</div><input type="number" id="f-ant" placeholder="0.00" step="0.01" min="0" oninput="calcDif()"></div>
-    <div class="col"><div class="lbl">Factura real (€)</div><input type="number" id="f-fac" placeholder="Cuando llegue" step="0.01" min="0" oninput="calcDif()"></div>
-  </div>
-  <div id="dif-prev"></div>
-
-  <div class="div"></div>
-  <div class="ctit">Cobro al paciente</div>
-  <div class="row">
-    <div class="col" style="flex:2;"><div class="lbl">Precio total cobrado al paciente (€)</div><input type="number" id="f-precio" placeholder="Total acordado con el paciente" step="0.01" min="0" oninput="calcResumen()"></div>
-    <div class="col"><div class="lbl">Pagado hasta ahora (€)</div><input type="number" id="f-pagado" placeholder="0.00" step="0.01" min="0" oninput="calcResumen()"></div>
-  </div>
-  <div id="resumen-prev"></div>
-
-  <div class="div"></div>
-  <div class="row">
-    <div class="col"><div class="lbl">Estado</div>
-      <select id="f-estado">
-        <option value="creada">Creada</option><option value="reservada">Reservada</option>
-        <option value="anticipo_pagado">Anticipo pagado</option><option value="quirofano_confirmado">Quirófano confirmado</option>
-        <option value="realizada">Realizada</option><option value="factura_recibida">Factura recibida</option>
-        <option value="conciliada">Conciliada</option><option value="cerrada">Cerrada</option>
-      </select>
-    </div>
-    <div class="col" style="flex:2;"><div class="lbl">Notas internas</div><input type="text" id="f-notas" placeholder="Observaciones..."></div>
-  </div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-    <button class="btn btnsm" onclick="cerrarForm()">Cancelar</button>
-    <button class="btn btnp" onclick="guardar()">💾 Guardar intervención</button>
-  </div>
-</div>
-
-<!-- PÁGINAS -->
-<div class="pg on" id="pg-panel"></div>
-<div class="pg" id="pg-alertas"></div>
-<div class="pg" id="pg-calendario">
-  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
-    <button class="btn btnsm" onclick="calNav(-1)">←</button>
-    <div id="cal-lbl" style="font-size:14px;font-weight:600;flex:1;text-align:center;min-width:160px;"></div>
-    <button class="btn btnsm" onclick="calNav(1)">→</button>
-    <button class="btn btnsm" onclick="calHoy()">Hoy</button>
-    <div style="display:flex;gap:2px;background:var(--s3);border-radius:var(--r);padding:3px;">
-      <button class="nb on" id="cv-mes" onclick="setCV('mes',this)" style="padding:4px 10px;border-bottom:none;font-size:11px;">Mes</button>
-      <button class="nb" id="cv-sem" onclick="setCV('sem',this)" style="padding:4px 10px;border-bottom:none;font-size:11px;">Semana</button>
-    </div>
-  </div>
-  <div id="cal-content"></div>
-</div>
-<div class="pg" id="pg-intervenciones">
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
-    <input type="text" id="cq" placeholder="🔍 Buscar paciente..." oninput="rCirs()" style="max-width:220px;">
-    <select id="cfest" onchange="rCirs()" style="width:150px;">
-      <option value="">Todos los estados</option>
-      <option value="creada">Creada</option><option value="reservada">Reservada</option>
-      <option value="anticipo_pagado">Anticipo pagado</option><option value="quirofano_confirmado">Quirófano conf.</option>
-      <option value="realizada">Realizada</option><option value="factura_recibida">Factura recibida</option>
-      <option value="conciliada">Conciliada</option><option value="cerrada">Cerrada</option>
-    </select>
-    <select id="cftipo" onchange="rCirs()" style="width:130px;">
-      <option value="">Todos los tipos</option>
-      <option value="cirugia">Cirugías</option>
-      <option value="retoque">Retoques</option>
-    </select>
-  </div>
-  <div id="cir-lista"></div>
-</div>
-<div class="pg" id="pg-pacientes">
-  <div style="display:flex;gap:8px;margin-bottom:12px;">
-    <input type="text" id="pq" placeholder="🔍 Buscar paciente..." oninput="rPacs()" style="max-width:280px;">
-  </div>
-  <div id="pac-lista"></div>
-</div>
-<div class="pg" id="pg-honorarios"></div>
-<div class="pg" id="pg-aparatologia"></div>
-<div class="pg" id="pg-quirofano"></div>
-<div class="pg" id="pg-consolidado"></div>
-
-<!-- MODAL PAGO -->
-<div class="mo" id="mo-pago">
-  <div class="mbox">
-    <div class="mtit" id="mo-pago-tit">Registrar pago</div>
-    <div style="margin-bottom:12px;">
-      <div class="lbl">Fecha de pago</div>
-      <input type="date" id="mp-fecha" style="width:100%;">
-    </div>
-    <div style="margin-bottom:16px;">
-      <div class="lbl">Forma de pago</div>
-      <select id="mp-forma" style="width:100%;">
-        <option value="Transferencia">Transferencia bancaria</option>
-        <option value="Efectivo">Efectivo</option>
-        <option value="Tarjeta">Tarjeta</option>
-        <option value="Bizum">Bizum</option>
-        <option value="Cheque">Cheque</option>
-        <option value="Otro">Otro</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button class="btn btnsm" onclick="mpCancelar()">Cancelar</button>
-      <button class="btn btnp btnsm" onclick="mpConfirmar()">✓ Confirmar pago</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL PRESUPUESTO -->
-<div class="mo" id="mo-presup" style="align-items:flex-start;padding:2rem 1rem;overflow-y:auto;">
-  <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:var(--rx);width:100%;max-width:680px;padding:0;box-shadow:0 8px 40px rgba(0,0,0,.6);">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--bd);">
-      <div style="font-size:14px;font-weight:600;">Presupuesto para paciente</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btnsm btng" onclick="window.print()">🖨 Imprimir</button>
-        <button class="btn btnsm" onclick="cerrarPresup()">✕</button>
-      </div>
-    </div>
-    <div id="presup-content" style="padding:1.25rem;"></div>
-  </div>
-</div>
-
-<!-- MODAL AGREGAR PAGO PACIENTE -->
-<div class="mo" id="mo-pagopac">
-  <div class="mbox">
-    <div class="mtit">Registrar pago del paciente</div>
-    <input type="hidden" id="pp-cid">
-    <div style="margin-bottom:12px;"><div class="lbl">Importe (€)</div><input type="number" id="pp-monto" placeholder="0.00" step="0.01" min="0"></div>
-    <div style="margin-bottom:12px;"><div class="lbl">Fecha</div><input type="date" id="pp-fecha"></div>
-    <div style="margin-bottom:12px;"><div class="lbl">Concepto</div><input type="text" id="pp-concepto" placeholder="Reserva, anticipo, pago final..."></div>
-    <div style="margin-bottom:16px;"><div class="lbl">Forma de pago</div>
-      <select id="pp-forma">
-        <option value="Transferencia">Transferencia bancaria</option>
-        <option value="Efectivo">Efectivo</option>
-        <option value="Tarjeta">Tarjeta</option>
-        <option value="Bizum">Bizum</option>
-        <option value="Otro">Otro</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button class="btn btnsm" onclick="$('mo-pagopac').classList.remove('on')">Cancelar</button>
-      <button class="btn btnp btnsm" onclick="confirmarPagoPac()">✓ Registrar</button>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, getDocs, setDoc, deleteDoc, doc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-const firebaseConfig = {
-  apiKey: "AIzaSyBUivqhIOIwpKnipl1yT9YLnB08u8SuoVs",
-  authDomain: "art-control-cirugias.firebaseapp.com",
-  projectId: "art-control-cirugias",
-  storageBucket: "art-control-cirugias.firebasestorage.app",
-  messagingSenderId: "958590517313",
-  appId: "1:958590517313:web:f0fdcaa72c3d7e6bbd46c0"
-};
-const _app = initializeApp(firebaseConfig);
-const _db = getFirestore(_app);
-window._fbdb = _db;
-window._fbSet = (id,data) => setDoc(doc(_db,'cirugias',String(id)), data);
-window._fbDel = (id) => deleteDoc(doc(_db,'cirugias',String(id)));
-window._fbGet = () => getDocs(collection(_db,'cirugias'));
-</script>
-<script>
-// ═══════════════════════════════════════
-// DATOS VITHAS (+10.25% sobre tarifas 2024)
-// ═══════════════════════════════════════
-const VITHAS={
-  'Abdominoplastia':             {p:1212.75},
-  'Blefaroplastia completa':     {p:937.12},
-  'Blefaroplastia simple':       {p:441.00},
-  'Lifting facial':              {p:1323.00},
-  'Lifting cervical':            {p:1323.00},
-  'Lifting cervicofacial':       {p:1764.00},
-  'Liposucción 1 zona':          {p:606.38},
-  'Liposucción 2 zonas':         {p:799.31},
-  'Liposucción 3 zonas':         {p:937.12},
-  'Liposucción papada':          {p:606.38},
-  'Liposucción VASER (2-5h)':    {p:1378.12},
-  'Liposucción VASER (+5h)':     {p:1543.50},
-  'Aumento mamario':             {p:882.00},
-  'Mastopexia':                  {p:1378.12},
-  'Mastectomía':                 {p:1047.38},
-  'Reducción de pecho':          {p:1267.88},
-  'Rinoplastia':                 {p:1102.50},
-  'Braquioplastia + lipo brazos':{p:1367.10},
-  'Cruroplastia':                {p:1367.10},
-  'Bichectomía':                 {p:551.25},
-  'Otoplastia':                  {p:496.12},
-};
-const RETOQUES={r1h:{lbl:'Retoque cicatriz <1h',p:441.00},r2h:{lbl:'Retoque 1-2h ambulante',p:551.25},rmas2h:{lbl:'Retoque +2h',p:937.12}};
-const AP_CFG={
-  microaire:{nom:'Microaire',socios:[{nom:'Dr. Juan Caicedo',m:100},{nom:'Dr. Oswaldo Artieda',m:100},{nom:'Lic. Rosario Naranjo',m:100}]},
-  vaser:    {nom:'VASER',   socios:[{nom:'Dr. Juan Caicedo',m:250},{nom:'Dr. Oswaldo Artieda',m:250},{nom:'Dr. Oscar Blanco',m:250}]},
-  renuvion: {nom:'Renuvion',socios:[{nom:'Dr. Juan Caicedo',m:250},{nom:'Dr. Oswaldo Artieda',m:250},{nom:'Lic. Rosario Naranjo',m:250},{nom:'Dr. Eduardo Salas',m:250},{nom:'Corpor Clinic S.L.',m:927.83}]},
-};
-const ESTADOS=['creada','reservada','anticipo_pagado','quirofano_confirmado','realizada','factura_recibida','conciliada','cerrada'];
-const ELBL={creada:'Creada',reservada:'Reservada',anticipo_pagado:'Anticipo pagado',quirofano_confirmado:'Quirófano conf.',realizada:'Realizada',factura_recibida:'Factura recibida',conciliada:'Conciliada',cerrada:'Cerrada'};
-const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const DS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-
-let DATA=[];let EID=null;let PS=[];
-let calF=new Date();let calV='mes';
-let mpCB=null;
-
-try{DATA=JSON.parse(localStorage.getItem('ae_v7')||'[]');}catch(e){}
-
-const $=id=>document.getElementById(id);
-const fmt=n=>n!=null&&n!==''?'€'+parseFloat(n).toFixed(2):'—';
-const fF=s=>{if(!s)return'';const p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s;};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-const sal=()=>localStorage.setItem('ae_v7',JSON.stringify(DATA));
-async function fbSave(c){
-  if(!window._fbSet)return;
-  try{await window._fbSet(c.id,JSON.parse(JSON.stringify(c)));}
-  catch(e){console.warn('fbSave:',e);}
+  <section>
+    <h2>Plan de pago</h2>
+    <table>
+      <tr><td>Anticipo m\xEDnimo del 30%</td><td>${formatEurosFromCents(quote.depositCents)}</td></tr>
+      <tr><td>Saldo</td><td>${formatEurosFromCents(quote.balanceCents)}</td></tr>
+    </table>
+    <p>${surgeryLine}</p>
+    <h2>Condiciones</h2>
+    <ol>
+      <li>El importe es el precio final para el paciente e incluye el IVA.</li>
+      <li>Para reservar la fecha se abona un anticipo m\xEDnimo del 30% del precio final (${formatEurosFromCents(quote.depositCents)}).</li>
+      <li>El saldo, o el importe total si no hubo anticipo, se paga una semana antes de la cirug\xEDa.</li>
+      <li>Este presupuesto es v\xE1lido durante ${quote.validDays} d\xEDas desde la fecha de emisi\xF3n.</li>
+      <li>Un cambio de procedimiento se valora en un presupuesto nuevo.</li>
+    </ol>
+  </section>
+  <footer>Art Esthetic Clinic \xB7 Valencia. Documento para el paciente.</footer>
+</main>
+</body>
+</html>`;
 }
-async function fbDelete(id){
-  if(!window._fbDel)return;
-  try{await window._fbDel(id);}
-  catch(e){console.warn('fbDel:',e);}
-}
-async function syncNow(){
-  const lbl=document.getElementById('sync-lbl');
-  if(!window._fbGet){if(lbl){lbl.textContent='● sin Firebase';lbl.style.color='var(--red)';}return;}
-  if(lbl){lbl.textContent='○ sincronizando...';lbl.style.color='var(--amber)';}
-  try{
-    const snap=await window._fbGet();
-    if(!snap.empty){
-      DATA=snap.docs.map(d=>d.data());
-      localStorage.setItem('ae_v7',JSON.stringify(DATA));
-    }
-    if(lbl){lbl.textContent='● sincronizado';lbl.style.color='var(--green)';}
-    rAll();
-  }catch(e){
-    if(lbl){lbl.textContent='● error';lbl.style.color='var(--red)';}
-    console.error('sync:',e);
+
+// src/domain/calculate.ts
+function vithasCostCents(base2024Cents, increaseBps, ivaBps) {
+  let cents = base2024Cents;
+  for (const increase of increaseBps) {
+    cents = roundHalfUp(cents * (1e4 + increase), 1e4);
   }
+  return roundHalfUp(cents * (1e4 + ivaBps), 1e4);
 }
-const hoy=()=>new Date().toISOString().slice(0,10);
-const diffDias=(a,b)=>Math.round((new Date(a)-new Date(b))/86400000);
-
-function bEst(e){return{creada:'bgray',reservada:'bblue',anticipo_pagado:'bblue',quirofano_confirmado:'bblue',realizada:'bok',factura_recibida:'bok',conciliada:'bok',cerrada:'bok'}[e]||'bpend';}
-
-function getCirNom(){const v=$('f-cir').value;return v==='__otro'?$('f-cir-n').value.trim():v;}
-function getAyNom(){const v=$('f-ay').value;return v==='__otro'?$('f-ay-n').value.trim():v;}
-function getAnNom(){const v=$('f-an').value;return v==='__otro'?$('f-an-n').value.trim():v;}
-function getInsNom(){const v=$('f-ins').value;return v==='__otro'?$('f-ins-n').value.trim():v;}
-function getHosp(){const v=$('f-hosp').value;return v==='__otro'?$('f-hosp-n').value.trim():'VITHAS – Virgen del Consuelo';}
-
-function calcCostoTotal(c){
-  const h=c.h||{};const q=c.q||{};
-  const ap=Object.values(c.ap||{}).reduce((s,a)=>s+a.socios.reduce((ss,so)=>ss+so.m,0),0);
-  return(h.cir||0)+(h.ay||0)+(h.an||0)+(h.ins||0)+(q.fac||q.ant||0)+ap+(c.implante?.costo||0);
+function applyFactor(cents, factorBps) {
+  return roundHalfUp(cents * factorBps, 1e4);
 }
-
-function totalPagadoPac(c){
-  return(c.pagos||[]).reduce((s,p)=>s+p.monto,0);
+function additiveFee(baseCents, surchargeBps, count) {
+  if (count < 1) return 0;
+  return roundHalfUp(baseCents * (1e4 + surchargeBps * (count - 1)), 1e4);
 }
-
-// ═══════════════════════════════════════
-// MODAL PAGO
-// ═══════════════════════════════════════
-function abrirMP(titulo,cb){
-  mpCB=cb;
-  $('mo-pago-tit').textContent=titulo||'Registrar pago';
-  $('mp-fecha').value=hoy();
-  $('mp-forma').selectedIndex=0;
-  $('mo-pago').classList.add('on');
-}
-function mpCancelar(){$('mo-pago').classList.remove('on');mpCB=null;}
-function mpConfirmar(){
-  const f=$('mp-fecha').value;
-  const forma=$('mp-forma').value;
-  $('mo-pago').classList.remove('on');
-  if(mpCB)mpCB(f,forma);
-  mpCB=null;
-}
-
-// ═══════════════════════════════════════
-// NAV
-// ═══════════════════════════════════════
-function showPg(pg,btn){
-  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
-  $('pg-'+pg).classList.add('on');
-  if(pg==='panel')rPanel();
-  if(pg==='alertas')rAlertas();
-  if(pg==='calendario')rCal();
-  if(pg==='intervenciones')rCirs();
-  if(pg==='pacientes')rPacs();
-  if(pg==='honorarios')rHon();
-  if(pg==='aparatologia')rAp();
-  if(pg==='quirofano')rQuir();
-  if(pg==='consolidado')rCon();
-}
-
-function rAll(){
-  rPanel();rAlertas();
-  const on=document.querySelector('.nb.on');
-  if(!on)return;const t=on.textContent.trim();
-  if(t==='Calendario')rCal();
-  else if(t==='Intervenciones')rCirs();
-  else if(t==='Pacientes')rPacs();
-  else if(t==='Honorarios')rHon();
-  else if(t==='Aparatología')rAp();
-  else if(t==='Quirófano')rQuir();
-  else if(t==='Consolidado')rCon();
-}
-
-// ═══════════════════════════════════════
-// FORMULARIO
-// ═══════════════════════════════════════
-function abrirForm(id){
-  EID=id;PS=[];
-  limpF();buildProcBtns();
-  if(id){
-    const c=DATA.find(x=>x.id===id);if(!c)return;
-    $('ftit').textContent='Editar intervención';
-    $('f-tipo').value=c.tipo||'cirugia';onTipo();
-    if(c.tipo==='retoque'&&c.retipo)$('f-retipo').value=c.retipo;
-    $('f-nom').value=c.pac?.nom||'';$('f-dni').value=c.pac?.dni||'';
-    $('f-fecha').value=c.fecha||'';$('f-tel').value=c.pac?.tel||'';$('f-email').value=c.pac?.email||'';
-    setSelOtro('f-cir','cir-otro-c','f-cir-n',c.eq?.cir,['Dr. Deivys Higuerey','Dr. Oscar Blanco']);
-    setSelOtro('f-ay','ay-otro-c','f-ay-n',c.eq?.ay,['Dr. Deivys Higuerey','Dr. Oscar Blanco','']);
-    setSelOtro('f-an','an-otro-c','f-an-n',c.eq?.an,['Dr. Oswaldo Artieda','']);
-    setSelOtro('f-ins','ins-otro-c','f-ins-n',c.eq?.ins,['Eva Guerrero','']);
-    $('f-hcir').value=c.h?.cir||'';$('f-hay').value=c.h?.ay||'';
-    $('f-han').value=c.h?.an||'';$('f-hins').value=c.h?.ins||'';
-    $('f-impm').value=c.implante?.marca||'';$('f-impt').value=c.implante?.talla||'';$('f-impc').value=c.implante?.costo||'';
-    $('f-micro').checked=!!c.ap?.microaire;$('f-vaser').checked=!!c.ap?.vaser;$('f-renuvion').checked=!!c.ap?.renuvion;
-    const hospV=c.q?.hosp||'VITHAS – Virgen del Consuelo';
-    if(hospV!=='VITHAS – Virgen del Consuelo'){$('f-hosp').value='__otro';$('hosp-otro-c').style.display='';$('f-hosp-n').value=hospV;}
-    $('f-ant').value=c.q?.ant||'';$('f-fac').value=c.q?.fac||'';
-    $('f-precio').value=c.pago?.precio||'';
-    $('f-pagado').value=totalPagadoPac(c)||'';
-    $('f-estado').value=c.estado||'creada';$('f-notas').value=c.notas||'';
-    PS=[...(c.procs||[])];rChips();calcResumen();calcDif();actualizarQuirEst();
-  }else{
-    $('ftit').textContent='Nueva intervención';$('f-fecha').value=hoy();
+function priceFromCost(costCents, marginBps) {
+  if (marginBps < 0 || marginBps >= 1e4) {
+    throw new Error("El margen debe ser mayor o igual que 0 y menor que 100%.");
   }
-  $('fwrap').classList.add('on');
-  $('fwrap').scrollIntoView({behavior:'smooth',block:'start'});
+  return roundHalfUp(costCents * 1e4, 1e4 - marginBps);
 }
-
-function setSelOtro(selId,colId,inpId,val,knownVals){
-  if(!val){$(selId).value='';return;}
-  if(knownVals.includes(val)){$(selId).value=val;}
-  else{$(selId).value='__otro';$(colId).style.display='';$(inpId).value=val;}
+function priceWithVat(priceExVatCents, ivaBps) {
+  return roundHalfUp(priceExVatCents * (1e4 + ivaBps), 1e4);
 }
-
-function cerrarForm(){$('fwrap').classList.remove('on');}
-
-function limpF(){
-  ['f-nom','f-dni','f-fecha','f-tel','f-email','f-cir-n','f-ay-n','f-an-n','f-ins-n','f-hosp-n',
-   'f-impt','f-impc','f-ant','f-fac','f-precio','f-pagado','f-notas',
-   'f-hcir','f-hay','f-han','f-hins','f-potro','f-potro-p'].forEach(id=>{const e=$(id);if(e)e.value='';});
-  ['f-tipo','f-cir','f-ay','f-an','f-ins','f-hosp','f-impm','f-estado','f-retipo'].forEach(id=>{const e=$(id);if(e)e.selectedIndex=0;});
-  ['f-micro','f-vaser','f-renuvion'].forEach(id=>{const e=$(id);if(e)e.checked=false;});
-  ['cir-otro-c','ay-otro-c','an-otro-c','ins-otro-c','hosp-otro-c','col-retipo'].forEach(id=>{const e=$(id);if(e)e.style.display='none';});
-  $('dif-prev').innerHTML='';$('resumen-prev').innerHTML='';$('quir-est-prev').style.display='none';
-  $('ret-alert').style.display='none';
-  PS=[];rChips();
+function roundUpToStep(cents, stepCents) {
+  if (stepCents <= 1) return cents;
+  const remainder = cents % stepCents;
+  if (remainder === 0) return cents;
+  return cents + (stepCents - remainder);
 }
-
-function buildProcBtns(){
-  $('proc-btns').innerHTML=Object.entries(VITHAS).map(([nom,v])=>
-    `<button class="btn btnsm" style="font-size:11px;margin-bottom:3px;" onclick="addP('${nom.replace(/'/g,"\\'")}',${v.p})">${nom}<span style="color:var(--tx3);font-size:10px;margin-left:4px;">${fmt(v.p)}</span></button>`
-  ).join('');
+function percentLabel(bps) {
+  const value = bps / 100;
+  const text = Number.isInteger(value) ? String(value) : value.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+  return `${text}%`;
 }
-
-function addP(nom,precio){
-  if(PS.find(p=>p.nom===nom))return;
-  if(PS.length>=3){alert('Máximo 3 procedimientos.');return;}
-  PS.push({nom,precio});rChips();actualizarQuirEst();calcResumen();
+function orderCost(procedure, orFullCents) {
+  return orFullCents + (procedure.surgeonFees.promedio ?? 0) + (procedure.surgeonFees.tipo_1 ?? 0);
 }
-function addProcOtro(){
-  const nom=$('f-potro').value.trim();const precio=parseFloat($('f-potro-p').value)||0;
-  if(!nom){alert('Escribe el nombre del procedimiento.');return;}
-  if(PS.find(p=>p.nom===nom))return;
-  if(PS.length>=3){alert('Máximo 3 procedimientos.');return;}
-  PS.push({nom,precio,custom:true});rChips();actualizarQuirEst();calcResumen();
-  $('f-potro').value='';$('f-potro-p').value='';
-}
-function remP(i){PS.splice(i,1);rChips();actualizarQuirEst();calcResumen();}
-
-function rChips(){
-  const el=$('chips-area');
-  if(!PS.length){el.innerHTML='<span style="font-size:11px;color:var(--tx3);">Sin procedimientos</span>';return;}
-  el.innerHTML=PS.map((p,i)=>`<span class="chip ${i===0?'ch1':i===1?'ch2':'ch3'}">${i+1}ª ${p.nom}<span style="opacity:.5;margin-left:4px;">${fmt(p.precio)}</span><span class="rm" onclick="remP(${i})">×</span></span>`).join('');
-}
-
-function actualizarQuirEst(){
-  const el=$('quir-est-prev');
-  const esR=$('f-tipo').value==='retoque';
-  if(esR){
-    const rt=RETOQUES[$('f-retipo').value||'r2h'];
-    el.style.display='block';el.innerHTML=`💡 ${rt.lbl} — estimado VITHAS: <b>${fmt(rt.p)}</b>`;
-    return;
+function calculateBudget(card2, input) {
+  if (input.procedureIds.length < 1 || input.procedureIds.length > 3) {
+    throw new Error("El presupuesto admite de 1 a 3 procedimientos.");
   }
-  if(!PS.length){el.style.display='none';return;}
-  const tot=PS.reduce((s,p,i)=>s+(i===0?p.precio:p.precio*0.5),0);
-  el.style.display='block';
-  el.innerHTML='💡 Estimado VITHAS: '+PS.map((p,i)=>`${p.nom} ${i===0?'(100%)':'(50%)'} = ${fmt(i===0?p.precio:p.precio*0.5)}`).join(' + ')+` = <b>${fmt(tot)}</b>`;
-}
-
-function onTipo(){
-  const esR=$('f-tipo').value==='retoque';
-  $('ret-alert').style.display=esR?'block':'none';
-  $('col-retipo').style.display=esR?'':'none';
-  actualizarQuirEst();
-}
-function onCirSel(){$('cir-otro-c').style.display=$('f-cir').value==='__otro'?'':'none';}
-function onAySel(){$('ay-otro-c').style.display=$('f-ay').value==='__otro'?'':'none';}
-function onAnSel(){$('an-otro-c').style.display=$('f-an').value==='__otro'?'':'none';}
-function onInsSel(){$('ins-otro-c').style.display=$('f-ins').value==='__otro'?'':'none';}
-function onHospSel(){$('hosp-otro-c').style.display=$('f-hosp').value==='__otro'?'':'none';}
-
-function calcDif(){
-  const a=parseFloat($('f-ant').value)||0,f=parseFloat($('f-fac').value)||0;
-  const el=$('dif-prev');if(!f){el.innerHTML='';return;}
-  const d=a-f;
-  el.innerHTML=`<div class="alert ${Math.abs(d)<0.01?'aok':d>0?'aok':'ard'}">${Math.abs(d)<0.01?'✓ Cuadrado':d>0?`Saldo a favor de ART: ${fmt(d)}`:`Pendiente a hospital: ${fmt(Math.abs(d))}`}</div>`;
-}
-
-function calcResumen(){
-  const precio=parseFloat($('f-precio').value)||0;
-  const pagado=parseFloat($('f-pagado').value)||0;
-  const el=$('resumen-prev');if(!precio){el.innerHTML='';return;}
-  const saldo=precio-pagado;
-  el.innerHTML=`<div class="sbox">
-    <div class="srow"><span style="color:var(--tx2);">Precio total</span><span class="hm">${fmt(precio)}</span></div>
-    <div class="srow"><span style="color:var(--tx2);">Pagado</span><span class="green">${fmt(pagado)}</span></div>
-    <div class="srow"><span>Saldo pendiente</span><span class="${saldo<=0?'green':'red'}">${fmt(Math.max(saldo,0))}</span></div>
-  </div>`;
-}
-
-function guardar(){
-  const nom=$('f-nom').value.trim();
-  if(!nom){alert('El nombre del paciente es obligatorio.');return;}
-  const cirNom=getCirNom();
-  if(!cirNom){alert('Selecciona o escribe el cirujano principal.');return;}
-  const esR=$('f-tipo').value==='retoque';
-  if(!esR&&!PS.length){alert('Añade al menos un procedimiento.');return;}
-
-  const ayN=getAyNom();const anN=getAnNom();const insN=getInsNom();
-  const hCir=esR?0:parseFloat($('f-hcir').value)||0;
-  const hAy=esR?0:parseFloat($('f-hay').value)||0;
-  const hAn=esR?0:parseFloat($('f-han').value)||0;
-  const hIns=esR?0:parseFloat($('f-hins').value)||0;
-
-  const apObj={};
-  [['microaire','f-micro'],['vaser','f-vaser'],['renuvion','f-renuvion']].forEach(([k,fid])=>{
-    if(!$(fid).checked)return;
-    const cfg=AP_CFG[k];
-    apObj[k]={nom:cfg.nom,socios:cfg.socios.map(s=>({...s,m:esR?0:s.m,pag:false,fechaPago:'',formaPago:''}))};
+  if (new Set(input.procedureIds).size !== input.procedureIds.length) {
+    throw new Error("Un procedimiento no puede repetirse en el mismo presupuesto.");
+  }
+  if (card2.feeFactorsBps.length < input.procedureIds.length || card2.orFactorsBps.length < input.procedureIds.length) {
+    throw new Error("Faltan factores de honorarios o de quir\xF3fano para los procedimientos elegidos.");
+  }
+  const byId = new Map(card2.procedures.map((procedure) => [procedure.id, procedure]));
+  const selected = input.procedureIds.map((id, index) => {
+    const procedure = byId.get(id);
+    if (!procedure) throw new Error(`Procedimiento desconocido: ${id}`);
+    const fromBaremo = procedure.baremo2024Cents == null || procedure.orStatus === "pendiente" ? null : vithasCostCents(procedure.baremo2024Cents, card2.vithasIncreaseBps, card2.ivaBps);
+    const orFullCents = procedure.orStatus === "pendiente" ? 0 : procedure.realInvoiceCents ?? fromBaremo ?? 0;
+    return { procedure, index, orFullCents, fromBaremo };
   });
-
-  const ex=EID?DATA.find(x=>x.id===EID):null;
-  const retipo=$('f-retipo').value||'r2h';
-  const precioQuirSug=esR?RETOQUES[retipo].p:PS.reduce((s,p,i)=>s+(i===0?p.precio:p.precio*0.5),0);
-
-  const c={
-    id:EID||uid(),
-    tipo:$('f-tipo').value,
-    retipo:esR?retipo:null,
-    pac:{nom,dni:$('f-dni').value.trim(),tel:$('f-tel').value.trim(),email:$('f-email').value.trim()},
-    fecha:$('f-fecha').value,
-    procs:[...PS],
-    precioQuirSug,
-    eq:{cir:cirNom,ay:ayN,an:anN,ins:insN},
-    h:{cir:hCir,ay:hAy,an:hAn,ins:hIns,total:hCir+hAy+hAn+hIns},
-    hp:ex?.hp||{cir:{pagado:false,fecha:'',forma:''},ay:{pagado:false,fecha:'',forma:''},an:{pagado:false,fecha:'',forma:''},ins:{pagado:false,fecha:'',forma:''}},
-    implante:{marca:$('f-impm').value,talla:$('f-impt').value,costo:parseFloat($('f-impc').value)||0},
-    q:(()=>{
-      const facNueva=parseFloat($('f-fac').value)||0;
-      const facAnterior=ex?.q?.fac||0;
-      const fechaFact=facNueva&&facNueva!==facAnterior?hoy():(ex?.q?.fechaFact||'');
-      return{hosp:getHosp(),ant:parseFloat($('f-ant').value)||0,antPag:ex?.q?.antPag||false,fechaAnticipo:ex?.q?.fechaAnticipo||'',formaAnticipo:ex?.q?.formaAnticipo||'',fac:facNueva,fechaFact};
-    })(),
-    ap:Object.keys(apObj).length?apObj:(ex?.ap||{}),
-    pago:{precio:parseFloat($('f-precio').value)||0},
-    pagos:ex?.pagos||[],
-    estado:$('f-estado').value,
-    notas:$('f-notas').value.trim(),
-    creadaEn:ex?.creadaEn||new Date().toISOString(),
+  selected.sort(
+    (a, b) => orderCost(b.procedure, b.orFullCents) - orderCost(a.procedure, a.orFullCents) || a.index - b.index
+  );
+  const lines = [];
+  const notes = [];
+  selected.forEach((entry, position) => {
+    const weight = entry.procedure.combined ? 1e4 : card2.orFactorsBps[position];
+    const pending = entry.procedure.orStatus === "pendiente";
+    const estimated = pending || entry.procedure.orStatus === "estimado" || entry.procedure.ffCode.trim() === "";
+    lines.push({
+      kind: "quirofano",
+      label: pending ? `Quir\xF3fano VITHAS \u2014 ${entry.procedure.name} \xB7 pendiente` : `Quir\xF3fano VITHAS \u2014 ${entry.procedure.name}`,
+      procedureId: entry.procedure.id,
+      position: position + 1,
+      factorLabel: percentLabel(weight),
+      costCents: applyFactor(entry.orFullCents, weight),
+      estimated,
+      detail: {
+        orden: position + 1,
+        baremo2024Cents: entry.procedure.baremo2024Cents,
+        facturaRealCents: entry.procedure.realInvoiceCents,
+        baremoAplicadoCents: entry.fromBaremo,
+        factorBps: weight,
+        lineaCombinada: entry.procedure.combined,
+        pendiente: pending,
+        facturaReal: entry.procedure.realInvoiceCents != null
+      }
+    });
+  });
+  const feeLine = (kind, tier, who, entry, position) => {
+    const weight = entry.procedure.combined ? 1e4 : card2.feeFactorsBps[position];
+    const base = entry.procedure.surgeonFees[tier];
+    lines.push({
+      kind,
+      label: kind === "cirujano" ? `Cirujano principal (${who}, Promedio) \u2014 ${entry.procedure.name}` : `Ayudante (${who}, Tipo 1) \u2014 ${entry.procedure.name}`,
+      procedureId: entry.procedure.id,
+      position: position + 1,
+      factorLabel: percentLabel(weight),
+      costCents: base == null ? 0 : applyFactor(base, weight),
+      estimated: base == null,
+      detail: { orden: position + 1, tarifa: tier, baseCents: base, factorBps: weight, sinTarifa: base == null }
+    });
   };
-
-  if(EID){const i=DATA.findIndex(x=>x.id===EID);if(i!==-1)DATA[i]=c;}
-  else DATA.unshift(c);
-  sal();fbSave(c);cerrarForm();rAll();
+  selected.forEach((entry, position) => feeLine("cirujano", "promedio", card2.surgeonName, entry, position));
+  selected.forEach((entry, position) => feeLine("ayudante", "tipo_1", card2.assistantName, entry, position));
+  const count = selected.length;
+  const additiveLabel = count === 1 ? "100%" : `100% + ${percentLabel(card2.nursingSurchargeBps)} \xD7 ${count - 1}`;
+  lines.push({
+    kind: "anestesista",
+    label: `Anestesia (${card2.anaesthesiaName})`,
+    factorLabel: additiveLabel,
+    costCents: additiveFee(card2.anaesthesiaCents, card2.nursingSurchargeBps, count),
+    estimated: false,
+    detail: { baseCents: card2.anaesthesiaCents, procedimientos: count }
+  });
+  lines.push({
+    kind: "enfermera",
+    label: `Enfermer\xEDa (${card2.nursingName})`,
+    factorLabel: additiveLabel,
+    costCents: additiveFee(card2.nursingCents, card2.nursingSurchargeBps, count),
+    estimated: false,
+    detail: { baseCents: card2.nursingCents, procedimientos: count }
+  });
+  const prosthesisByCode = new Map(card2.prostheses.map((item) => [item.code, item]));
+  for (const code of input.prosthesisCodes ?? []) {
+    const prosthesis = prosthesisByCode.get(code);
+    if (!prosthesis) throw new Error(`Pr\xF3tesis desconocida: ${code}`);
+    lines.push({
+      kind: "protesis",
+      label: `Pr\xF3tesis \u2014 ${prosthesis.name}`,
+      factorLabel: "100%",
+      costCents: prosthesis.amountCents,
+      estimated: !prosthesis.ivaConfirmed,
+      detail: { code, ivaConfirmado: prosthesis.ivaConfirmed }
+    });
+  }
+  const garmentCount = input.garmentCount ?? 0;
+  const garment = card2.fixedCosts.find((cost) => cost.code === "prenda");
+  if (garmentCount > 0 && garment) {
+    lines.push({
+      kind: "coste_fijo",
+      label: garmentCount === 1 ? garment.name : `${garment.name} \xD7 ${garmentCount}`,
+      factorLabel: "100%",
+      costCents: garment.amountCents * garmentCount,
+      estimated: false,
+      detail: { code: garment.code, unidades: garmentCount }
+    });
+  }
+  for (const cost of card2.fixedCosts) {
+    if (cost.always || cost.code === "prenda") continue;
+    if (!(input.optionalFixedCostCodes ?? []).includes(cost.code)) continue;
+    lines.push({
+      kind: "coste_fijo",
+      label: cost.name,
+      factorLabel: "100% (una vez)",
+      costCents: cost.amountCents,
+      estimated: false,
+      detail: { code: cost.code }
+    });
+  }
+  const techByCode = new Map(card2.technologies.map((item) => [item.code, item]));
+  for (const code of [...new Set(input.technologyCodes)]) {
+    const technology = techByCode.get(code);
+    if (!technology) throw new Error(`Tecnolog\xEDa desconocida: ${code}`);
+    const splitSum = technology.splits.reduce((sum, split) => sum + split.amountCents, 0);
+    lines.push({
+      kind: "tecnologia",
+      label: `Tecnolog\xEDa \u2014 ${technology.name}`,
+      factorLabel: "100%",
+      costCents: technology.amountCents,
+      estimated: technology.splits.some((split) => split.partnerName.toLowerCase().includes("pendiente")),
+      detail: {
+        code,
+        repartoCents: splitSum,
+        remanenteClinicaCents: technology.amountCents - splitSum,
+        splitsJson: JSON.stringify(technology.splits)
+      }
+    });
+  }
+  if (lines.some((line) => line.estimated)) {
+    notes.push("Hay l\xEDneas estimadas: faltan honorarios, el c\xF3digo FF o la confirmaci\xF3n del IVA de la pr\xF3tesis.");
+  }
+  if (selected.some((entry) => entry.procedure.orStatus === "pendiente")) {
+    notes.push("Alg\xFAn quir\xF3fano est\xE1 pendiente de VITHAS. Su importe queda a cero y se puede editar.");
+  }
+  const costCents = lines.reduce((sum, line) => sum + line.costCents, 0);
+  const priceExVatCents = priceFromCost(costCents, card2.marginBps);
+  const rawFinalCents = priceWithVat(priceExVatCents, card2.ivaBps);
+  const priceCents = roundUpToStep(rawFinalCents, card2.roundingStepCents);
+  const realExVatCents = roundHalfUp(priceCents * 1e4, 1e4 + card2.ivaBps);
+  const depositCents = roundHalfUp(priceCents * card2.depositBps, 1e4);
+  return {
+    orderedProcedureIds: selected.map((entry) => entry.procedure.id),
+    lines,
+    notes,
+    costCents,
+    marginBps: card2.marginBps,
+    priceExVatCents,
+    rawFinalCents,
+    priceCents,
+    marginCents: realExVatCents - costCents,
+    depositCents,
+    estimated: lines.some((line) => line.estimated)
+  };
+}
+function increasesApplicable(increases, issuedOn) {
+  return increases.filter((increase) => increase.validFrom <= issuedOn).sort((a, b) => a.validFrom.localeCompare(b.validFrom)).map((increase) => decimalToBps(increase.rate));
 }
 
-// ═══════════════════════════════════════
-// PANEL
-// ═══════════════════════════════════════
-function rPanel(){
-  const mesActual=hoy().slice(0,7);
-  const delMes=DATA.filter(c=>c.fecha?.startsWith(mesActual));
-  const tH=DATA.reduce((s,c)=>s+(c.h?.total||0),0);
-  const tPac=DATA.reduce((s,c)=>s+(c.pago?.precio||0),0);
-  const tPend=DATA.reduce((s,c)=>s+Math.max((c.pago?.precio||0)-totalPagadoPac(c),0),0);
-  const tHMes=delMes.reduce((s,c)=>s+(c.h?.total||0),0);
-  const tQuirMes=delMes.reduce((s,c)=>s+(c.q?.ant||0),0);
-  const tApMes=delMes.reduce((s,c)=>s+Object.values(c.ap||{}).reduce((ss,a)=>ss+a.socios.reduce((sss,so)=>sss+so.m,0),0),0);
-  const ingresosMes=delMes.reduce((s,c)=>s+(c.pago?.precio||0),0);
-  const costosMes=tHMes+tQuirMes+tApMes;
-  const margenMes=ingresosMes-costosMes;
-  const prox=DATA.filter(c=>c.fecha&&c.fecha>=hoy()&&c.estado!=='cerrada').sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,5);
-  const alertas=getAlertas();
-
-  $('pg-panel').innerHTML=`
-    <div class="sg s4">
-      <div class="st stg"><div class="sl">Total intervenciones</div><div class="sv gold">${DATA.length}</div><div class="ssb">${DATA.filter(c=>c.tipo==='retoque').length} retoques</div></div>
-      <div class="st stok"><div class="sl">Facturado total</div><div class="sv gold">${fmt(tPac)}</div></div>
-      <div class="st ster"><div class="sl">Saldo pendiente</div><div class="sv ${tPend>0?'red':''}">${fmt(tPend)}</div></div>
-      <div class="st stb"><div class="sl">Alertas activas</div><div class="sv ${alertas.length>0?'amber':''}">${alertas.length}</div></div>
-    </div>
-    <div style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:1rem;margin-bottom:14px;">
-      <div class="ctit" style="margin-bottom:12px;">Dashboard mes en curso — ${MESES[new Date().getMonth()]}</div>
-      <div class="sg s4" style="margin-bottom:0;">
-        <div class="st stg"><div class="sl">Ingresos</div><div class="sv gold">${fmt(ingresosMes)}</div><div class="ssb">${delMes.length} cirugías</div></div>
-        <div class="st ster"><div class="sl">Honorarios</div><div class="sv red">${fmt(tHMes)}</div></div>
-        <div class="st sta"><div class="sl">Quirófano</div><div class="sv amber">${fmt(tQuirMes)}</div></div>
-        <div class="st ${margenMes>=0?'stok':'ster'}"><div class="sl">Margen neto</div><div class="sv ${margenMes>=0?'green':'red'}">${fmt(margenMes)}</div></div>
-      </div>
-    </div>
-    ${alertas.length?`<div class="ctit">⚠ Alertas</div>${alertas.slice(0,3).map(a=>`<div class="alert-item ai-${a.tipo}"><div class="ai-icon">${a.icon}</div><div class="ai-text">${a.msg}</div></div>`).join('')}<br>`:''}
-    <div class="ctit">Próximas intervenciones</div>
-    ${prox.length?prox.map(c=>`<div class="cc">
-      <div class="cch" onclick="document.querySelectorAll('.nb')[3].click();setTimeout(()=>togC('${c.id}'),60)">
-        <div class="cav">${(c.pac?.nom||'?').split(' ').slice(0,2).map(n=>n[0]||'').join('').toUpperCase()}</div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:13px;font-weight:600;">${c.pac?.nom}</div>
-          <div style="font-size:11px;color:var(--tx3);">${fF(c.fecha)} · ${c.procs?.map(p=>p.nom).join(' + ')||'—'} · ${c.eq?.cir||'—'}</div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          ${c.tipo==='retoque'?'<span class="bx bblue">Retoque</span>':''}
-          <span class="bx ${bEst(c.estado)}">${ELBL[c.estado]}</span>
-        </div>
-      </div></div>`).join(''):`<div class="empty"><div style="font-size:32px;opacity:.4;margin-bottom:8px;">📅</div><div>Sin intervenciones próximas</div><br><button class="btn btnp btnsm" onclick="abrirForm(null)">+ Registrar primera intervención</button></div>`}`;
+// src/domain/portable.ts
+function seedRateDocs() {
+  const docs = [];
+  for (const procedure of PROCEDURES) {
+    docs.push({
+      kind: "procedure",
+      code: procedure.id,
+      validFrom: CATALOG_VALID_FROM,
+      validTo: null,
+      payload: { ...procedure }
+    });
+  }
+  for (const parameter of PARAMETER_SEED) {
+    docs.push({
+      kind: "parameter",
+      code: parameter.key,
+      validFrom: parameter.validFrom,
+      validTo: null,
+      payload: { value: parameter.value, note: parameter.note }
+    });
+  }
+  for (const cost of FIXED_COSTS) {
+    docs.push({
+      kind: "fixed",
+      code: cost.code,
+      validFrom: CATALOG_VALID_FROM,
+      validTo: null,
+      payload: { ...cost }
+    });
+  }
+  for (const item of PROSTHESES) {
+    docs.push({
+      kind: "prosthesis",
+      code: item.code,
+      validFrom: CATALOG_VALID_FROM,
+      validTo: null,
+      payload: { ...item }
+    });
+  }
+  for (const item of TECHNOLOGIES) {
+    docs.push({
+      kind: "technology",
+      code: item.code,
+      validFrom: CATALOG_VALID_FROM,
+      validTo: null,
+      payload: { name: item.name, amountCents: item.amountCents, note: item.note, splits: item.splits.map((split) => ({ ...split })) }
+    });
+  }
+  for (const person2 of PROFESSIONALS) {
+    docs.push({
+      kind: "professional",
+      code: person2.id,
+      validFrom: CATALOG_VALID_FROM,
+      validTo: null,
+      payload: { name: person2.name, role: person2.role, nif: "" }
+    });
+  }
+  return docs;
+}
+function versionOn(rows, date) {
+  return rows.filter((row2) => row2.validFrom <= date && (row2.validTo == null || row2.validTo >= date)).sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
+}
+function orStatusOf(value) {
+  return value === "estimado" || value === "pendiente" ? value : "confirmado";
+}
+function rateCardFromDocs(docs, issuedOn, marginRate) {
+  const current = (kind, code) => versionOn(
+    docs.filter((doc2) => doc2.kind === kind && doc2.code === code),
+    issuedOn
+  );
+  const param = (key) => {
+    const row2 = current("parameter", key);
+    if (!row2) throw new Error(`Falta el par\xE1metro ${key}.`);
+    return String(row2.payload.value ?? "");
+  };
+  const procedures = docs.filter((doc2) => doc2.kind === "procedure").map((doc2) => current("procedure", doc2.code)).filter((doc2, index, all) => doc2 && all.findIndex((item) => item?.code === doc2.code) === index).filter((doc2) => Boolean(doc2)).map((doc2) => {
+    const payload = doc2.payload;
+    return {
+      sortOrder: payload.sortOrder ?? 0,
+      active: payload.active !== false,
+      procedure: {
+        id: doc2.code,
+        name: payload.name,
+        category: payload.category,
+        baremo2024Cents: payload.baremo2024Cents,
+        realInvoiceCents: payload.realInvoiceCents,
+        ffCode: payload.ffCode ?? "",
+        surgeonFees: payload.fees ?? { tipo_1: null, tipo_2: null, promedio: null },
+        retoque: Boolean(payload.retoque),
+        combined: Boolean(payload.combined),
+        breast: Boolean(payload.breast),
+        lipo: Boolean(payload.lipo),
+        orStatus: orStatusOf(payload.orStatus)
+      }
+    };
+  }).filter((row2) => row2.active).sort((a, b) => a.sortOrder - b.sortOrder).map((row2) => row2.procedure);
+  const fixed = ["enfermeria", "anestesia", "prenda", "analiticas", "masajes"].map((code) => current("fixed", code)).filter((row2) => Boolean(row2));
+  const amountOf = (code) => Number(fixed.find((row2) => row2.code === code)?.payload.amountCents ?? 0);
+  const people = docs.filter((doc2) => doc2.kind === "professional").map((doc2) => current("professional", doc2.code)).filter((row2) => Boolean(row2));
+  const person2 = (role) => people.find((row2) => row2.payload.role === role);
+  const increases = docs.filter((doc2) => doc2.kind === "parameter" && doc2.code === "incremento_vithas" && doc2.validFrom <= issuedOn).map((doc2) => ({ validFrom: doc2.validFrom, rate: String(doc2.payload.value ?? "") }));
+  return {
+    issuedOn,
+    marginBps: decimalToBps(marginRate ?? param("margen_defecto")),
+    ivaBps: decimalToBps(param("iva")),
+    feeFactorsBps: param("factor_honorarios").split(",").map((part) => decimalToBps(part.trim())),
+    orFactorsBps: param("factor_quirofano").split(",").map((part) => decimalToBps(part.trim())),
+    nursingSurchargeBps: decimalToBps(param("recargo_aditivo")),
+    vithasIncreaseBps: increasesApplicable(increases, issuedOn),
+    procedures,
+    fixedCosts: fixed.map((row2) => ({
+      code: row2.code,
+      name: String(row2.payload.name ?? row2.code),
+      amountCents: Number(row2.payload.amountCents ?? 0),
+      always: Boolean(row2.payload.always)
+    })),
+    prostheses: ["estandar", "blite"].map((code) => current("prosthesis", code)).filter((row2) => Boolean(row2)).map((row2) => ({
+      code: row2.code,
+      name: String(row2.payload.name ?? row2.code),
+      amountCents: Number(row2.payload.amountCents ?? 0),
+      ivaConfirmed: true
+    })),
+    technologies: ["microaire", "vaser", "renuvion", "renuvion_pieza"].map((code) => current("technology", code)).filter((row2) => Boolean(row2)).map((row2) => ({
+      code: row2.code,
+      name: String(row2.payload.name ?? row2.code),
+      amountCents: Number(row2.payload.amountCents ?? 0),
+      splits: Array.isArray(row2.payload.splits) ? row2.payload.splits.map((split) => ({
+        partnerName: split.partnerName,
+        amountCents: split.amountCents
+      })) : []
+    })),
+    anaesthesiaCents: amountOf("anestesia"),
+    nursingCents: amountOf("enfermeria"),
+    surgeonName: String(person2("cirujano_principal")?.payload.name ?? "Cirujano"),
+    assistantName: String(person2("ayudante")?.payload.name ?? "Ayudante"),
+    anaesthesiaName: String(person2("anestesista")?.payload.name ?? "Anestesia"),
+    nursingName: String(person2("enfermeria")?.payload.name ?? "Enfermer\xEDa"),
+    roundingStepCents: Math.round(Number(param("redondeo_comercial")) * 100) || 0,
+    depositBps: decimalToBps(param("anticipo_minimo"))
+  };
+}
+function publicBudgetFields(input) {
+  const names = input.result.lines.filter((line) => line.kind === "quirofano").map((line) => line.label.replace(/^Quirófano VITHAS — /, "").replace(/ · pendiente$/, ""));
+  return {
+    number: input.number,
+    patientId: input.patientId,
+    patientName: input.patientName,
+    dni: input.dni,
+    phone: input.phone,
+    email: input.email,
+    issuedOn: input.issuedOn,
+    procedureNames: names,
+    priceCents: input.result.priceCents,
+    depositCents: input.result.depositCents,
+    balanceCents: input.result.priceCents - input.result.depositCents,
+    surgeryOn: input.surgeryOn,
+    createdAt: input.createdAt,
+    createdBy: input.createdBy
+  };
+}
+function publicMenu() {
+  return {
+    procedures: PROCEDURES.map((procedure) => ({
+      id: procedure.id,
+      name: procedure.name,
+      category: procedure.category,
+      sortOrder: procedure.sortOrder,
+      active: procedure.active,
+      breast: procedure.breast,
+      lipo: procedure.lipo,
+      retoque: procedure.retoque
+    })),
+    technologies: TECHNOLOGIES.map((item) => ({ code: item.code, name: item.name })),
+    prostheses: PROSTHESES.map((item) => ({ code: item.code, name: item.name })),
+    extras: FIXED_COSTS.filter((cost) => !cost.always).map((cost) => ({ code: cost.code, name: cost.name }))
+  };
 }
 
-// ═══════════════════════════════════════
-// ALERTAS
-// ═══════════════════════════════════════
-function getAlertas(){
-  const alertas=[];
-  const h=hoy();
-  DATA.forEach(c=>{
-    if(c.estado==='cerrada'||c.estado==='conciliada')return;
-    const diasFecha=c.fecha?diffDias(c.fecha,h):null;
-    // Quirófano sin confirmar con cirugía próxima
-    if(diasFecha!==null&&diasFecha<=7&&diasFecha>=0&&c.estado!=='quirofano_confirmado'&&c.estado!=='realizada'&&c.estado!=='factura_recibida'){
-      alertas.push({tipo:'red',icon:'🔴',msg:`<b>${c.pac?.nom}</b> — Cirugía en ${diasFecha===0?'hoy':diasFecha+' días'} sin quirófano confirmado`});
+// firebase-host/main.js
+var appRoot = () => document.getElementById("app");
+function esc(value) {
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+function euro(cents) {
+  return formatEurosFromCents(Number(cents) || 0);
+}
+var state = {
+  auth: null,
+  db: null,
+  useEmulator: false,
+  user: null,
+  role: "",
+  name: "",
+  route: location.hash || "#/panel",
+  rates: [],
+  menu: null,
+  patients: [],
+  budgets: [],
+  internals: [],
+  surgeries: [],
+  surgeryInternals: [],
+  payments: [],
+  solicitudes: [],
+  dismissed: [],
+  error: "",
+  notice: "",
+  preview: null
+};
+function route() {
+  const raw = location.hash || "#/panel";
+  const [path, query] = raw.split("?");
+  const params = new URLSearchParams(query || "");
+  return { path, params };
+}
+async function readCollection(name) {
+  const snap = await getDocs(collection(state.db, name));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
+async function reload() {
+  const jobs = [
+    readCollection("patients"),
+    readCollection("budgets"),
+    readCollection("surgeries"),
+    readCollection("payments"),
+    readCollection("solicitudes"),
+    readCollection("catalogPublic"),
+    readCollection("alertDismissals")
+  ];
+  if (state.role === "direccion") {
+    jobs.push(readCollection("rates"), readCollection("budgetInternals"), readCollection("surgeryInternals"));
+  }
+  const [patients, budgets, surgeries, payments, solicitudes, catalog, dismissed, rates, internals, surgeryInternals] = await Promise.all(jobs);
+  state.patients = patients;
+  state.budgets = budgets;
+  state.surgeries = surgeries;
+  state.payments = payments;
+  state.solicitudes = solicitudes;
+  state.menu = catalog.find((item) => item.id === "menu") || null;
+  state.dismissed = dismissed.map((item) => item.key);
+  state.rates = rates || [];
+  state.internals = internals || [];
+  state.surgeryInternals = surgeryInternals || [];
+}
+function defined(value) {
+  if (Array.isArray(value)) return value.map(defined);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).filter(([, item]) => item !== void 0).map(([key, item]) => [key, defined(item)])
+    );
+  }
+  return value;
+}
+function nextNumber(rows, prefix) {
+  const year = todayMadrid().slice(0, 4);
+  const seq = rows.filter((row2) => String(row2.number || "").startsWith(`${prefix}-${year}-`)).reduce((max, row2) => Math.max(max, Number(String(row2.number).split("-")[2] || 0)), 0);
+  return `${prefix}-${year}-${String(seq + 1).padStart(4, "0")}`;
+}
+function card(issuedOn, margin) {
+  return rateCardFromDocs(state.rates, issuedOn, margin);
+}
+async function seedMasters() {
+  const batch = writeBatch(state.db);
+  for (const item of seedRateDocs()) {
+    const id = `${item.kind}__${item.code}__${item.validFrom}`;
+    batch.set(doc(state.db, "rates", id), item);
+  }
+  batch.set(doc(state.db, "catalogPublic", "menu"), publicMenu());
+  await batch.commit();
+  state.notice = "Tablas maestras iniciales cargadas.";
+  await reload();
+  render();
+}
+function person(roleName) {
+  const row2 = state.rates.find((item) => item.kind === "professional" && item.payload?.role === roleName);
+  return row2?.payload?.name || "";
+}
+async function seedDemo() {
+  if (!state.useEmulator) return;
+  const issuedOn = "2026-03-15";
+  const rate = card(issuedOn);
+  const cases = [
+    {
+      name: "Elena Vargas (demo)",
+      dni: "00000001D",
+      phone: "600 100 201",
+      email: "elena.vargas.demo@example.invalid",
+      procedures: ["aumento_mamario"],
+      technologies: [],
+      garments: 0,
+      stateName: "programada",
+      scheduledOn: "2026-12-18",
+      depositDue: "2026-11-18",
+      payDeposit: true,
+      vithasPaid: 4e4
+    },
+    {
+      name: "Marta Soler (demo)",
+      dni: "00000002D",
+      phone: "600 100 202",
+      email: "marta.soler.demo@example.invalid",
+      procedures: ["abdominoplastia", "lipo_mediana", "aumento_mamario"],
+      technologies: ["vaser"],
+      garments: 2,
+      stateName: "aceptada",
+      scheduledOn: "2026-11-20",
+      depositDue: "2026-11-10",
+      payDeposit: false,
+      vithasPaid: 0
+    },
+    {
+      name: "Nuria Campos (demo)",
+      dni: "00000003D",
+      phone: "600 100 203",
+      email: "nuria.campos.demo@example.invalid",
+      procedures: ["blefaro_completa"],
+      technologies: [],
+      garments: 0,
+      stateName: "cobrada",
+      scheduledOn: "2026-11-02",
+      depositDue: "2026-10-15",
+      payDeposit: true,
+      payBalance: true,
+      invoiceCents: 12e4
     }
-    // Honorarios pendientes >30 días post-cirugía
-    if(c.fecha&&c.estado==='realizada'||c.estado==='factura_recibida'){
-      const d=diffDias(h,c.fecha);
-      if(d>30){
-        const honPend=['cir','ay','an','ins'].filter(r=>c.h?.[r]>0&&!c.hp?.[r]?.pagado);
-        if(honPend.length>0)alertas.push({tipo:'warn',icon:'⚠️',msg:`<b>${c.pac?.nom}</b> — Honorarios pendientes hace ${d} días (${honPend.map(r=>({cir:'Cirujano',ay:'Ayudante',an:'Anestesia',ins:'Instrumentista'}[r])).join(', ')})`});
+  ];
+  for (const item of cases) {
+    const result = calculateBudget(rate, {
+      procedureIds: item.procedures,
+      technologyCodes: item.technologies,
+      garmentCount: item.garments
+    });
+    const patientId = crypto.randomUUID();
+    const budgetId = crypto.randomUUID();
+    const surgeryId = crypto.randomUUID();
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const budgetNumber = nextNumber(state.budgets, "P");
+    const surgeryNumber = nextNumber(state.surgeries, "C");
+    const publicBudget = publicBudgetFields({
+      number: budgetNumber,
+      patientId,
+      patientName: item.name,
+      dni: item.dni,
+      phone: item.phone,
+      email: item.email,
+      issuedOn,
+      result,
+      surgeryOn: item.scheduledOn,
+      createdAt: now,
+      createdBy: state.user.uid
+    });
+    state.budgets.push(publicBudget);
+    const plan = buildPaymentPlan(result.priceCents, item.scheduledOn, 3e3, 7, result.depositCents).map(
+      (line, index) => index === 0 ? { ...line, dueOn: item.depositDue } : line
+    );
+    const payouts = plannedPayouts(result.lines, {
+      surgeon: person("cirujano_principal"),
+      assistant: person("ayudante"),
+      anaesthesia: person("anestesista"),
+      nursing: person("enfermeria")
+    }).map((payout) => ({
+      ...payout,
+      id: crypto.randomUUID(),
+      paidCents: 0,
+      invoiceCents: payout.kind === "quirofano" ? item.invoiceCents || null : null,
+      payments: []
+    }));
+    if (item.vithasPaid) {
+      const theatre = payouts.find((payout) => payout.kind === "quirofano");
+      if (theatre) {
+        theatre.payments.push({ paidOn: "2026-11-20", amountCents: item.vithasPaid, method: "transferencia" });
+        theatre.paidCents = item.vithasPaid;
       }
     }
-    // Factura quirófano sin recibir post-cirugía
-    if((c.estado==='realizada'||c.estado==='factura_recibida')&&c.q?.ant>0&&!c.q?.fac){
-      const d=c.fecha?diffDias(h,c.fecha):0;
-      if(d>14)alertas.push({tipo:'warn',icon:'🏥',msg:`<b>${c.pac?.nom}</b> — Factura de ${c.q?.hosp||'quirófano'} pendiente de recibir (${d} días post-cirugía)`});
+    if (item.invoiceCents) {
+      const surgeon = payouts.find((payout) => payout.kind === "cirujano");
+      const theatre = payouts.find((payout) => payout.kind === "quirofano");
+      if (surgeon) {
+        surgeon.payments.push({ paidOn: "2026-11-12", amountCents: surgeon.plannedCents, method: "transferencia" });
+        surgeon.paidCents = surgeon.plannedCents;
+      }
+      if (theatre) {
+        theatre.payments.push({ paidOn: "2026-11-18", amountCents: item.invoiceCents, method: "transferencia" });
+        theatre.paidCents = item.invoiceCents;
+      }
     }
-    // Saldo pendiente de paciente >0
-    const sp=Math.max((c.pago?.precio||0)-totalPagadoPac(c),0);
-    if(sp>0&&(c.estado==='realizada'||c.estado==='cerrada')){
-      alertas.push({tipo:'warn',icon:'💶',msg:`<b>${c.pac?.nom}</b> — Saldo pendiente del paciente: ${fmt(sp)}`});
-    }
-  });
-  return alertas;
-}
-
-function rAlertas(){
-  const alertas=getAlertas();
-  $('pg-alertas').innerHTML=alertas.length?`
-    <div style="margin-bottom:1rem;font-size:13px;color:var(--tx3);">${alertas.length} alerta${alertas.length!==1?'s':''} activa${alertas.length!==1?'s':''}</div>
-    ${alertas.map(a=>`<div class="alert-item ai-${a.tipo}"><div class="ai-icon">${a.icon}</div><div class="ai-text">${a.msg}</div></div>`).join('')}`
-  :`<div class="empty"><div style="font-size:36px;opacity:.4;margin-bottom:8px;">✅</div><div>Sin alertas activas</div></div>`;
-}
-
-// ═══════════════════════════════════════
-// INTERVENCIONES
-// ═══════════════════════════════════════
-function rCirs(){
-  const q=(($('cq')?.value)||'').toLowerCase();
-  const fe=$('cfest')?.value||'';
-  const ft=$('cftipo')?.value||'';
-  let lista=[...DATA];
-  if(q)lista=lista.filter(c=>(c.pac?.nom||'').toLowerCase().includes(q));
-  if(fe)lista=lista.filter(c=>c.estado===fe);
-  if(ft)lista=lista.filter(c=>(c.tipo||'cirugia')===ft);
-  const el=$('cir-lista');
-  if(!lista.length){el.innerHTML='<div class="empty"><div style="font-size:32px;opacity:.4;margin-bottom:8px;">🏥</div><div>Sin intervenciones</div></div>';return;}
-  el.innerHTML=lista.map(c=>buildCirCard(c)).join('');
-}
-
-function buildCirCard(c){
-  const h=c.h||{};const hp=c.hp||{};const q2=c.q||{};const pago=c.pago||{};
-  const pagadoPac=totalPagadoPac(c);
-  const saldoPac=Math.max((pago.precio||0)-pagadoPac,0);
-  const margen=(pago.precio||0)-calcCostoTotal(c);
-  const dif=(q2.ant||0)-(q2.fac||0);
-  const ini=(c.pac?.nom||'?').split(' ').slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
-  const esR=c.tipo==='retoque';
-  const procNoms=c.procs?.map(p=>p.nom).join(' + ')||'—';
-  return`<div class="cc" id="ci-${c.id}">
-    <div class="cch" onclick="togC('${c.id}')">
-      <div class="cav">${ini}</div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;">${c.pac?.nom}</div>
-        <div style="font-size:11px;color:var(--tx3);">${fF(c.fecha)} · ${procNoms} · ${c.eq?.cir||'—'}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="mono" style="font-weight:600;color:var(--gold);">${fmt(pago.precio)}</span>
-        ${esR?'<span class="bx bblue">Retoque</span>':''}
-        <span class="bx ${bEst(c.estado)}">${ELBL[c.estado]}</span>
-        <span style="color:var(--tx3);font-size:11px;">▶</span>
-      </div>
-    </div>
-    <div class="ccb">
-      <div class="sec">
-        <div class="sect">Estado</div>
-        <div class="flow">${ESTADOS.map((e,i)=>{const idx=ESTADOS.indexOf(c.estado);return`<span class="fs ${i<idx?'done':i===idx?'cur':''}" onclick="setEst('${c.id}','${e}')">${ELBL[e]}</span>`;}).join('')}</div>
-      </div>
-      <div class="sec">
-        <div class="sect">Cobro al paciente</div>
-        <div class="cgrid">
-          <div><div class="clbl">Precio total</div><div class="cval gold">${fmt(pago.precio)}</div></div>
-          <div><div class="clbl">Cobrado</div><div class="cval green">${fmt(pagadoPac)}</div></div>
-          <div><div class="clbl">Saldo pendiente</div><div class="cval ${saldoPac>0?'red':''}">${fmt(saldoPac)}</div></div>
-        </div>
-        <!-- HISTORIAL PAGOS -->
-        ${(c.pagos||[]).length?`<div style="margin-bottom:8px;">${c.pagos.map((p,pi)=>`
-          <div class="pago-item">
-            <div><span class="green" style="font-weight:600;">${fmt(p.monto)}</span> <span style="color:var(--tx3);font-size:11px;">${fF(p.fecha)} · ${p.concepto||''} · ${p.forma||''}</span></div>
-            <button class="btn btnxs btnr" onclick="elimPagoPac('${c.id}',${pi})">✕</button>
-          </div>`).join('')}</div>`:''}
-        <button class="btn btnsm btng" onclick="abrirPagoPac('${c.id}')">+ Registrar pago del paciente</button>
-        <div class="sbox" style="margin-top:8px;font-size:12px;">
-          <div class="srow"><span style="color:var(--tx2);">Costo total clínica</span><span class="hm">${fmt(calcCostoTotal(c))}</span></div>
-          <div class="srow"><span style="color:var(--tx2);">Precio cobrado</span><span>${fmt(pago.precio)}</span></div>
-          <div class="srow"><span>Margen clínica</span><span class="${margen>=0?'green':'red'}">${fmt(margen)}</span></div>
-        </div>
-        <button class="btn btnsm btnb" onclick="abrirPresupuesto('${c.id}')">🖨 Presupuesto imprimible</button>
-      </div>
-      <div class="sec">
-        <div class="sect">Honorarios${esR?' — Retoque (€0)':''}</div>
-        ${[['cir','Cirujano principal',c.eq?.cir,h.cir],['ay','Ayudante',c.eq?.ay,h.ay],['an','Anestesiólogo',c.eq?.an,h.an],['ins','Instrumentista',c.eq?.ins,h.ins]].filter(r=>r[2]).map(([k,rol,nom,m])=>{
-          const p=hp[k]||{};
-          return`<div class="hrow">
-            <div><span style="font-weight:500;">${nom}</span> <span style="font-size:10px;color:var(--tx3);">${rol}</span></div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="hm">${fmt(m||0)}</span>
-              ${(m||0)>0?(p.pagado
-                ?`<span class="bx bok">✓ ${fF(p.fecha)}${p.forma?' · '+p.forma:''}</span><button class="btn btnxs" onclick="sPP('${c.id}','${k}',false)">Revertir</button>`
-                :`<span class="bx bpend">Pendiente</span><button class="btn btnxs btng" onclick="sPP('${c.id}','${k}',true)">✓ Pagado</button>`)
-              :'<span class="bx bgray">N/A</span>'}
-            </div>
-          </div>`;}).join('')}
-        ${c.implante?.costo?`<div class="hrow"><span>Implantes ${c.implante.marca||''} ${c.implante.talla||''}</span><span class="hm">${fmt(c.implante.costo)}</span></div>`:''}
-        <div style="text-align:right;padding-top:6px;border-top:1px solid var(--bd2);margin-top:4px;font-weight:600;color:var(--gold);font-family:'DM Mono',monospace;">Total honorarios: ${fmt(h.total||0)}</div>
-      </div>
-      <div class="sec">
-        <div class="sect">Quirófano — Conciliación</div>
-        ${c.precioQuirSug?`<div class="alert awk" style="margin-bottom:8px;">💡 Estimado VITHAS: ${fmt(c.precioQuirSug)}</div>`:''}
-        <div class="cgrid">
-          <div><div class="clbl">Hospital</div><div style="font-size:12px;font-weight:500;">${q2.hosp||'—'}</div></div>
-          <div><div class="clbl">Anticipo</div><div class="cval amber">${fmt(q2.ant)}</div>
-            ${q2.antPag
-              ?`<div style="font-size:10px;color:var(--green);">✓ ${fF(q2.fechaAnticipo)||'Enviado'}${q2.formaAnticipo?' · '+q2.formaAnticipo:''}</div>`
-              :`<button class="btn btnxs btna" style="margin-top:3px;" onclick="sAntPag('${c.id}')">Marcar enviado</button>`}
-          </div>
-          <div><div class="clbl">Factura real</div>
-            <div class="cval" style="color:${q2.fac?'var(--tx)':'var(--tx3)'};">${q2.fac?fmt(q2.fac):'Pendiente'}</div>
-            ${q2.fechaFact?`<div style="font-size:10px;color:var(--tx3);">${fF(q2.fechaFact)}</div>`:''}
-          </div>
-        </div>
-        ${q2.fac?`<div class="alert ${Math.abs(dif)<0.01?'aok':dif>0?'aok':'ard'}">${Math.abs(dif)<0.01?'✓ Conciliado':dif>0?`Saldo a favor de ART: ${fmt(dif)}`:`Pendiente a hospital: ${fmt(Math.abs(dif))}`}</div>`:''}
-      </div>
-      ${c.ap&&Object.keys(c.ap).length?`<div class="sec">
-        <div class="sect">Aparatología${esR?' — Retoque (€0)':''}</div>
-        ${Object.entries(c.ap).map(([k,a])=>`<div style="margin-bottom:8px;">
-          <div style="font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:5px;">${a.nom}</div>
-          ${a.socios.map((s,si)=>`<div class="hrow">
-            <span>${s.nom}</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="hm">€${s.m.toFixed(2)}</span>
-              ${s.m>0?(s.pag
-                ?`<span class="bx bok">✓ ${fF(s.fechaPago)||''}${s.formaPago?' · '+s.formaPago:''}</span><button class="btn btnxs" onclick="sAp('${c.id}','${k}',${si},false)">Revertir</button>`
-                :`<span class="bx bpend">Pendiente</span><button class="btn btnxs btng" onclick="sAp('${c.id}','${k}',${si},true)">✓ Pagado</button>`)
-              :'<span class="bx bgray">N/A</span>'}
-            </div>
-          </div>`).join('')}
-        </div>`).join('')}
-      </div>`:''}
-      <div class="sec" style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btnsm btnb" onclick="abrirForm('${c.id}')">✏️ Editar</button>
-        <button class="btn btnsm btnr" onclick="elimC('${c.id}')">🗑 Eliminar</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-function togC(id){document.getElementById('ci-'+id)?.classList.toggle('op');}
-
-// ═══════════════════════════════════════
-// PACIENTES (ficha con historial)
-// ═══════════════════════════════════════
-function rPacs(){
-  const q=(($('pq')?.value)||'').toLowerCase();
-  // Agrupar por nombre del paciente
-  const pacs={};
-  DATA.forEach(c=>{
-    const nom=c.pac?.nom||'';
-    if(!nom)return;
-    const key=nom.toLowerCase();
-    if(q&&!key.includes(q))return;
-    if(!pacs[key])pacs[key]={nom,dni:c.pac?.dni||'',tel:c.pac?.tel||'',email:c.pac?.email||'',cirugias:[]};
-    pacs[key].cirugias.push(c);
-  });
-  const lista=Object.values(pacs).sort((a,b)=>a.nom.localeCompare(b.nom));
-  const el=$('pac-lista');
-  if(!lista.length){el.innerHTML='<div class="empty"><div style="font-size:32px;opacity:.4;margin-bottom:8px;">👤</div><div>Sin pacientes registrados</div></div>';return;}
-  el.innerHTML=lista.map(p=>{
-    const ini=p.nom.split(' ').slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
-    const totalCobrado=p.cirugias.reduce((s,c)=>s+(c.pago?.precio||0),0);
-    const totalPagado=p.cirugias.reduce((s,c)=>s+totalPagadoPac(c),0);
-    const ultima=p.cirugias.sort((a,b)=>b.fecha?.localeCompare(a.fecha||''))[0];
-    return`<div class="cc" id="pac-${ini}${p.nom.length}">
-      <div class="cch" onclick="this.parentElement.classList.toggle('op')">
-        <div class="cav">${ini}</div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:13px;font-weight:600;">${p.nom}</div>
-          <div style="font-size:11px;color:var(--tx3);">${p.tel||''}${p.dni?' · '+p.dni:''} · ${p.cirugias.length} intervención${p.cirugias.length!==1?'es':''}</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="mono gold" style="font-weight:600;">${fmt(totalCobrado)}</div>
-          ${Math.max(totalCobrado-totalPagado,0)>0?`<div class="red" style="font-size:11px;">Saldo: ${fmt(Math.max(totalCobrado-totalPagado,0))}</div>`:''}
-        </div>
-      </div>
-      <div class="ccb">
-        <div class="sec">
-          <div style="display:flex;gap:8px;margin-bottom:10px;font-size:12px;flex-wrap:wrap;">
-            ${p.tel?`<span>📱 ${p.tel}</span>`:''}${p.email?`<span>✉ ${p.email}</span>`:''}${p.dni?`<span>🪪 ${p.dni}</span>`:''}
-          </div>
-          <div class="ctit" style="margin-bottom:8px;">Historial de intervenciones</div>
-          ${p.cirugias.sort((a,b)=>b.fecha?.localeCompare(a.fecha||'')).map(c=>`
-            <div style="background:var(--s3);border-radius:var(--r);padding:10px;margin-bottom:6px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <div>
-                  <span style="font-weight:500;font-size:13px;">${fF(c.fecha)}</span>
-                  ${c.tipo==='retoque'?'<span class="bx bblue" style="margin-left:6px;">Retoque</span>':''}
-                  <span class="bx ${bEst(c.estado)}" style="margin-left:6px;">${ELBL[c.estado]}</span>
-                </div>
-                <span class="mono gold" style="font-weight:600;">${fmt(c.pago?.precio)}</span>
-              </div>
-              <div style="font-size:12px;color:var(--tx3);">${c.procs?.map(p=>p.nom).join(' + ')||'—'} · ${c.eq?.cir||'—'}</div>
-              ${c.h?.total?`<div style="font-size:11px;color:var(--tx2);margin-top:3px;">Honorarios: ${fmt(c.h.total)} · Cobrado paciente: ${fmt(totalPagadoPac(c))}</div>`:''}
-            </div>`).join('')}
-          <div class="sbox" style="margin-top:8px;">
-            <div class="srow"><span style="color:var(--tx2);">Total facturado</span><span class="hm">${fmt(totalCobrado)}</span></div>
-            <div class="srow"><span style="color:var(--tx2);">Total cobrado</span><span class="green">${fmt(totalPagado)}</span></div>
-            <div class="srow"><span>Saldo total</span><span class="${totalCobrado-totalPagado>0?'red':'green'}">${fmt(Math.max(totalCobrado-totalPagado,0))}</span></div>
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ═══════════════════════════════════════
-// HONORARIOS
-// ═══════════════════════════════════════
-function rHon(){
-  const pp={};const rl={cir:'Cirujano',ay:'Ayudante',an:'Anestesiólogo',ins:'Instrumentista'};
-  DATA.forEach(c=>{['cir','ay','an','ins'].forEach(r=>{
-    const n=c.eq?.[r];if(!n)return;const m=c.h?.[r]||0;if(!m)return;
-    if(!pp[n])pp[n]={n,pend:0,cob:0,rows:[]};
-    const p=c.hp?.[r]||{};const pag=p.pagado||false;
-    if(pag)pp[n].cob+=m;else pp[n].pend+=m;
-    pp[n].rows.push({pac:c.pac?.nom,fecha:c.fecha,procs:c.procs,rol:rl[r],m,pag,fp:p.fecha||'',forma:p.forma||'',cid:c.id,r});
-  });});
-  const vals=Object.values(pp);
-  const tP=vals.reduce((s,x)=>s+x.pend,0);
-  const tC=vals.reduce((s,x)=>s+x.cob,0);
-  $('pg-honorarios').innerHTML=`
-    <div class="sg s2">
-      <div class="st ster"><div class="sl">Pendiente de cobro</div><div class="sv red">${fmt(tP)}</div></div>
-      <div class="st stok"><div class="sl">Total cobrado</div><div class="sv green">${fmt(tC)}</div></div>
-    </div>
-    ${vals.map(pr=>`<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div style="font-size:14px;font-weight:600;">${pr.n}</div>
-        <div><span class="mono gold" style="font-weight:600;">${fmt(pr.pend)}</span> <span style="font-size:11px;color:var(--tx3);">cobrado: ${fmt(pr.cob)}</span></div>
-      </div>
-      <table><thead><tr><th>Paciente</th><th>Fecha</th><th>Procedimiento</th><th>Rol</th><th>Honorario</th><th>Estado</th></tr></thead>
-      <tbody>${pr.rows.map(x=>`<tr>
-        <td style="font-weight:500;">${x.pac}</td>
-        <td style="color:var(--tx3);">${fF(x.fecha)}</td>
-        <td style="font-size:11px;color:var(--tx3);">${x.procs?.map(p=>p.nom).join(' + ')||'—'}</td>
-        <td style="font-size:11px;">${x.rol}</td>
-        <td class="mono gold">${fmt(x.m)}</td>
-        <td>${x.pag
-          ?`<span class="bx bok">✓ ${fF(x.fp)}${x.forma?' · '+x.forma:''}</span><button class="btn btnxs" style="margin-left:4px;" onclick="sPP('${x.cid}','${x.r}',false)">Revertir</button>`
-          :`<span class="bx bpend">Pendiente</span><button class="btn btnxs btng" style="margin-left:6px;" onclick="sPP('${x.cid}','${x.r}',true)">✓ Pagado</button>`}
-        </td>
-      </tr>`).join('')}</tbody></table></div>`).join('')||'<div class="empty"><div style="font-size:32px;opacity:.4;margin-bottom:8px;">💶</div><div>Sin honorarios registrados</div></div>'}`;
-}
-
-// ═══════════════════════════════════════
-// APARATOLOGÍA
-// ═══════════════════════════════════════
-function rAp(){
-  const pp={};
-  DATA.forEach(c=>{Object.entries(c.ap||{}).forEach(([k,a])=>{
-    if(!pp[k])pp[k]={nom:a.nom,socios:{},total:0,pend:0};
-    a.socios.forEach(s=>{
-      if(!pp[k].socios[s.nom])pp[k].socios[s.nom]={nom:s.nom,total:0,pend:0,rows:[]};
-      pp[k].socios[s.nom].total+=s.m;if(!s.pag)pp[k].socios[s.nom].pend+=s.m;
-      pp[k].total+=s.m;if(!s.pag)pp[k].pend+=s.m;
-      pp[k].socios[s.nom].rows.push({pac:c.pac?.nom,fecha:c.fecha,m:s.m,pag:s.pag,fp:s.fechaPago||'',forma:s.formaPago||'',cid:c.id,k,si:a.socios.indexOf(s)});
+    const batch = writeBatch(state.db);
+    batch.set(doc(state.db, "patients", patientId), {
+      fullName: item.name,
+      dni: item.dni,
+      phone: item.phone,
+      email: item.email,
+      createdAt: now,
+      createdBy: state.user.uid
     });
-  });});
-  const tA=Object.values(pp).reduce((s,a)=>s+a.total,0);
-  const pA=Object.values(pp).reduce((s,a)=>s+a.pend,0);
-  $('pg-aparatologia').innerHTML=`
-    <div class="sg s2">
-      <div class="st stg"><div class="sl">Total aparatología</div><div class="sv gold">${fmt(tA)}</div></div>
-      <div class="st ster"><div class="sl">Pendiente de pago</div><div class="sv ${pA>0?'red':''}">${fmt(pA)}</div></div>
-    </div>
-    ${Object.values(pp).map(ap=>`<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="font-size:14px;font-weight:600;">${ap.nom}</div>
-        <div><span class="mono gold" style="font-weight:600;">${fmt(ap.total)}</span> <span style="font-size:11px;color:var(--tx3);">pendiente: ${fmt(ap.pend)}</span></div>
-      </div>
-      ${Object.values(ap.socios).map(s=>`<div class="card" style="margin-bottom:6px;background:var(--s2);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div style="font-weight:500;">${s.nom}</div>
-          <span class="mono gold">${fmt(s.pend)} pend. / ${fmt(s.total)} total</span>
-        </div>
-        <table><thead><tr><th>Paciente</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead>
-        <tbody>${s.rows.map(r=>`<tr>
-          <td style="font-weight:500;">${r.pac}</td>
-          <td style="color:var(--tx3);">${fF(r.fecha)}</td>
-          <td class="mono gold">${fmt(r.m)}</td>
-          <td>${r.m>0?(r.pag
-            ?`<span class="bx bok">✓ ${fF(r.fp)}${r.forma?' · '+r.forma:''}</span><button class="btn btnxs" onclick="sApSoc('${r.cid}','${r.k}',${r.si},false)">Revertir</button>`
-            :`<span class="bx bpend">Pendiente</span><button class="btn btnxs btng" style="margin-left:6px;" onclick="sApSoc('${r.cid}','${r.k}',${r.si},true)">✓ Pagado</button>`)
-          :'<span class="bx bgray">N/A</span>'}</td>
-        </tr>`).join('')}</tbody></table>
-      </div>`).join('')}
-    </div>`).join('')||'<div class="empty"><div style="font-size:32px;opacity:.4;margin-bottom:8px;">⚙️</div><div>Sin aparatología registrada</div></div>'}`;
-}
-
-// ═══════════════════════════════════════
-// QUIRÓFANO
-// ═══════════════════════════════════════
-function rQuir(){
-  const tA=DATA.reduce((s,c)=>s+(c.q?.ant||0),0);
-  const tF=DATA.reduce((s,c)=>s+(c.q?.fac||0),0);
-  const d=tA-tF;
-  $('pg-quirofano').innerHTML=`
-    <div class="sg s3">
-      <div class="st sta"><div class="sl">Total anticipos</div><div class="sv gold">${fmt(tA)}</div></div>
-      <div class="st stb"><div class="sl">Facturas recibidas</div><div class="sv">${fmt(tF)}</div></div>
-      <div class="st ${d>=0?'stok':'ster'}"><div class="sl">${d>=0?'Saldo a favor':'Saldo pendiente'}</div><div class="sv ${d>=0?'green':'red'}">${d>=0?'+':''}${fmt(Math.abs(d))}</div></div>
-    </div>
-    <div class="card">
-      ${DATA.filter(c=>c.q?.ant||c.q?.hosp).length?`<table>
-        <thead><tr><th>Paciente</th><th>Fecha</th><th>Hospital</th><th>Estimado</th><th>Anticipo</th><th>F.Anticipo</th><th>Factura</th><th>F.Factura</th><th>Diferencia</th></tr></thead>
-        <tbody>${DATA.filter(c=>c.q?.ant||c.q?.hosp).map(c=>{
-          const q=c.q||{};const df=(q.ant||0)-(q.fac||0);
-          return`<tr>
-            <td style="font-weight:500;">${c.pac?.nom}</td>
-            <td style="color:var(--tx3);white-space:nowrap;">${fF(c.fecha)}</td>
-            <td style="font-size:11px;">${q.hosp||'—'}</td>
-            <td class="mono" style="color:var(--tx3);">${c.precioQuirSug?fmt(c.precioQuirSug):'—'}</td>
-            <td class="mono amber">${fmt(q.ant)}</td>
-            <td style="font-size:11px;color:var(--tx3);">${fF(q.fechaAnticipo)||'—'}</td>
-            <td class="mono">${q.fac?fmt(q.fac):'<span style="color:var(--tx3)">Pendiente</span>'}</td>
-            <td style="font-size:11px;color:var(--tx3);">${q.fechaFact?fF(q.fechaFact):'—'}</td>
-            <td class="mono" style="color:${!q.fac?'var(--tx3)':df>=0?'var(--green)':'var(--red)'};">${!q.fac?'—':df>=0?'+'+fmt(df):'-'+fmt(Math.abs(df))}</td>
-          </tr>`;}).join('')}
-        </tbody></table>`
-      :'<div class="empty">Sin datos de quirófano</div>'}
-    </div>`;
-}
-
-// ═══════════════════════════════════════
-// CONSOLIDADO
-// ═══════════════════════════════════════
-function getMeses(){return[...new Set(DATA.map(c=>c.fecha?.slice(0,7)).filter(Boolean))].sort().reverse();}
-function mesLbl(m){if(!m)return'';const[y,mo]=m.split('-');return MESES[parseInt(mo)-1]+' '+y;}
-
-function rCon(){
-  const meses=getMeses();
-  const sel=($('con-mes')?.value)||'';
-  const lista=sel?DATA.filter(c=>c.fecha?.startsWith(sel)):DATA;
-  const tH=lista.reduce((s,c)=>s+(c.h?.total||0),0);
-  const tPac=lista.reduce((s,c)=>s+(c.pago?.precio||0),0);
-  const tPag=lista.reduce((s,c)=>s+totalPagadoPac(c),0);
-  const tA=lista.reduce((s,c)=>s+(c.q?.ant||0),0);
-  const tF=lista.reduce((s,c)=>s+(c.q?.fac||0),0);
-  const tAp=lista.reduce((s,c)=>s+Object.values(c.ap||{}).reduce((ss,a)=>ss+a.socios.reduce((sss,so)=>sss+so.m,0),0),0);
-  const margenNet=(tPac)-tH-tA-tAp;
-  $('pg-consolidado').innerHTML=`
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
-      <select id="con-mes" onchange="rCon()" style="width:180px;">
-        <option value="">Todos los meses</option>
-        ${meses.map(m=>`<option value="${m}" ${sel===m?'selected':''}>${mesLbl(m)}</option>`).join('')}
-      </select>
-      <button class="btn btnsm" onclick="exportCon()">↓ Excel</button>
-    </div>
-    <div style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:1rem;margin-bottom:14px;">
-      <div class="ctit" style="margin-bottom:12px;">Resumen financiero${sel?' — '+mesLbl(sel):''}</div>
-      <div class="sg s4" style="margin-bottom:0;">
-        <div class="st stg"><div class="sl">Ingresos totales</div><div class="sv gold">${fmt(tPac)}</div><div class="ssb">${lista.length} cirugías</div></div>
-        <div class="st ster"><div class="sl">Honorarios</div><div class="sv red">${fmt(tH)}</div></div>
-        <div class="st sta"><div class="sl">Quirófano</div><div class="sv amber">${fmt(tA)}</div></div>
-        <div class="st ${margenNet>=0?'stok':'ster'}"><div class="sl">Margen neto</div><div class="sv ${margenNet>=0?'green':'red'}">${fmt(margenNet)}</div></div>
-      </div>
-    </div>
-    <div class="ctit">Por profesional</div>${buildConPP(lista)}
-    <div class="ctit" style="margin-top:14px;">Aparatología</div>${buildConAp(lista)}
-    <div class="ctit" style="margin-top:14px;">Quirófano</div>${buildConQ(lista)}`;
-}
-
-function buildConPP(lista){
-  const pp={};const rl={cir:'Cirujano',ay:'Ayudante',an:'Anestesiólogo',ins:'Instrumentista'};
-  lista.forEach(c=>{['cir','ay','an','ins'].forEach(r=>{
-    const n=c.eq?.[r];if(!n)return;const m=c.h?.[r]||0;if(!m)return;
-    if(!pp[n])pp[n]={n,total:0,pend:0,rows:[]};
-    const pag=c.hp?.[r]?.pagado||false;
-    if(pag){}else pp[n].pend+=m;
-    pp[n].total+=m;
-    pp[n].rows.push({pac:c.pac?.nom,fecha:c.fecha,procs:c.procs,rol:rl[r],m,pag});
-  });});
-  return Object.values(pp).map(pr=>`<div class="card" style="margin-bottom:8px;">
-    <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
-      <div style="font-weight:600;">${pr.n}</div>
-      <div><span class="mono gold" style="font-weight:600;">${fmt(pr.total)}</span> <span style="font-size:11px;color:var(--tx3);">pendiente: ${fmt(pr.pend)}</span></div>
-    </div>
-    <table><thead><tr><th>Paciente</th><th>Fecha</th><th>Procedimiento</th><th>Rol</th><th>Honorario</th><th>Pago</th></tr></thead>
-    <tbody>${pr.rows.map(x=>`<tr>
-      <td style="font-weight:500;">${x.pac}</td>
-      <td style="color:var(--tx3);">${fF(x.fecha)}</td>
-      <td style="font-size:11px;color:var(--tx3);">${x.procs?.map(p=>p.nom).join(' + ')||'—'}</td>
-      <td style="font-size:11px;">${x.rol}</td>
-      <td class="mono gold">${fmt(x.m)}</td>
-      <td>${x.pag?'<span class="bx bok">Pagado</span>':'<span class="bx bpend">Pendiente</span>'}</td>
-    </tr>`).join('')}</tbody></table></div>`).join('')||'<div class="empty">Sin datos</div>';
-}
-
-function buildConAp(lista){
-  const rows=[];
-  lista.forEach(c=>Object.entries(c.ap||{}).forEach(([k,a])=>a.socios.forEach(s=>rows.push({pac:c.pac?.nom,fecha:c.fecha,tech:a.nom,nom:s.nom,m:s.m,pag:s.pag}))));
-  if(!rows.length)return'<div class="empty">Sin aparatología</div>';
-  return`<div class="card"><table>
-    <thead><tr><th>Paciente</th><th>Fecha</th><th>Tecnología</th><th>Profesional</th><th>Monto</th><th>Estado</th></tr></thead>
-    <tbody>${rows.map(r=>`<tr>
-      <td style="font-weight:500;">${r.pac}</td><td style="color:var(--tx3);">${fF(r.fecha)}</td>
-      <td>${r.tech}</td><td>${r.nom}</td>
-      <td class="mono gold">${fmt(r.m)}</td>
-      <td>${r.pag?'<span class="bx bok">Pagado</span>':'<span class="bx bpend">Pendiente</span>'}</td>
-    </tr>`).join('')}</tbody></table></div>`;
-}
-
-function buildConQ(lista){
-  const l=lista.filter(c=>c.q?.ant||c.q?.hosp);
-  if(!l.length)return'<div class="empty">Sin datos de quirófano</div>';
-  return`<div class="card"><table>
-    <thead><tr><th>Paciente</th><th>Fecha</th><th>Hospital</th><th>Anticipo</th><th>Factura</th><th>Diferencia</th></tr></thead>
-    <tbody>${l.map(c=>{const q=c.q||{};const d=(q.ant||0)-(q.fac||0);return`<tr>
-      <td style="font-weight:500;">${c.pac?.nom}</td><td style="color:var(--tx3);">${fF(c.fecha)}</td>
-      <td style="font-size:11px;">${q.hosp||'—'}</td>
-      <td class="mono amber">${fmt(q.ant)}</td>
-      <td class="mono">${q.fac?fmt(q.fac):'Pendiente'}</td>
-      <td class="mono" style="color:${!q.fac?'var(--tx3)':d>=0?'var(--green)':'var(--red)'};">${!q.fac?'—':d>=0?'+'+fmt(d):'-'+fmt(Math.abs(d))}</td>
-    </tr>`;}).join('')}</tbody></table></div>`;
-}
-
-// ═══════════════════════════════════════
-// CALENDARIO
-// ═══════════════════════════════════════
-function rCal(){if(calV==='mes')rCalMes();else rCalSem();}
-function setCV(v,btn){calV=v;['cv-mes','cv-sem'].forEach(id=>$(id)?.classList.remove('on'));btn.classList.add('on');rCal();}
-function calNav(d){if(calV==='mes')calF=new Date(calF.getFullYear(),calF.getMonth()+d,1);else calF=new Date(calF.getTime()+d*7*86400000);rCal();}
-function calHoy(){calF=new Date();rCal();}
-
-function rCalMes(){
-  const y=calF.getFullYear(),m=calF.getMonth();
-  $('cal-lbl').textContent=MESES[m]+' '+y;
-  const h=hoy();const off=(new Date(y,m,1).getDay()+6)%7;
-  const dias=new Date(y,m+1,0).getDate();const prev=new Date(y,m,0).getDate();
-  let html=DS.map(d=>`<div class="caldh">${d}</div>`).join('');
-  for(let i=0;i<off;i++)html+=`<div class="calc oth"><div class="caln">${prev-off+1+i}</div></div>`;
-  for(let d=1;d<=dias;d++){
-    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const evs=DATA.filter(c=>c.fecha===iso);
-    html+=`<div class="calc${iso===h?' tod':''}"><div class="caln">${d}</div>${evs.map(c=>`<div class="calev${c.tipo==='retoque'?' ret':''}">${(c.pac?.nom||'').split(' ')[0]}</div>`).join('')}</div>`;
+    batch.set(doc(state.db, "budgets", budgetId), publicBudget);
+    batch.set(doc(state.db, "budgetInternals", budgetId), defined({
+      result,
+      costCents: result.costCents,
+      marginCents: result.marginCents,
+      priceExVatCents: result.priceExVatCents
+    }));
+    batch.set(doc(state.db, "surgeries", surgeryId), {
+      number: surgeryNumber,
+      budgetId,
+      patientId,
+      patientName: item.name,
+      state: item.stateName,
+      scheduledOn: item.scheduledOn,
+      performedOn: item.stateName === "cobrada" ? item.scheduledOn : null,
+      priceCents: result.priceCents,
+      depositCents: result.depositCents,
+      balanceCents: result.priceCents - result.depositCents,
+      balanceDueOn: plan[1]?.dueOn || null,
+      plan,
+      createdAt: now,
+      createdBy: state.user.uid
+    });
+    state.surgeries.push({ number: surgeryNumber });
+    batch.set(doc(state.db, "surgeryInternals", surgeryId), defined({ payouts, marginCents: result.marginCents, costCents: result.costCents }));
+    if (item.payDeposit) {
+      batch.set(doc(state.db, "payments", crypto.randomUUID()), {
+        surgeryId,
+        paidOn: item.depositDue,
+        amountCents: result.depositCents,
+        method: "transferencia",
+        concept: "anticipo",
+        createdAt: now,
+        createdBy: state.user.uid
+      });
+    }
+    if (item.payBalance) {
+      batch.set(doc(state.db, "payments", crypto.randomUUID()), {
+        surgeryId,
+        paidOn: "2026-10-26",
+        amountCents: result.priceCents - result.depositCents,
+        method: "transferencia",
+        concept: "saldo",
+        createdAt: now,
+        createdBy: state.user.uid
+      });
+    }
+    await batch.commit();
   }
-  const resto=(off+dias)%7;if(resto)for(let i=1;i<=7-resto;i++)html+=`<div class="calc oth"><div class="caln">${i}</div></div>`;
-  $('cal-content').innerHTML=`<div class="cal"><div class="calg7">${html}</div></div>`;
+  state.notice = "Datos de prueba cargados. Son pacientes ficticios.";
+  await reload();
+  render();
 }
-
-function rCalSem(){
-  const d=new Date(calF);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);
-  const lun=new Date(d);const h=hoy();
-  const dias=Array.from({length:7},(_,i)=>{const dd=new Date(lun);dd.setDate(lun.getDate()+i);return dd;});
-  $('cal-lbl').textContent=`${dias[0].getDate()} — ${dias[6].getDate()} ${MESES[dias[0].getMonth()]}`;
-  const horas=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'];
-  let html=`<div class="cal" style="overflow-x:auto;"><div style="display:grid;grid-template-columns:46px repeat(7,1fr);">
-    <div class="caldh" style="background:var(--s3);border-right:1px solid var(--bd);"></div>
-    ${dias.map(d=>{const iso=d.toISOString().slice(0,10);return`<div class="caldh${iso===h?' tod':''}' style="border-left:1px solid var(--bd);">${DS[(d.getDay()+6)%7]} ${d.getDate()}</div>`;}).join('')}`;
-  horas.forEach(hr=>{
-    html+=`<div style="font-size:10px;color:var(--tx3);padding:4px;text-align:right;border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);">${hr}</div>`;
-    dias.forEach(d=>{const iso=d.toISOString().slice(0,10);const evs=DATA.filter(c=>c.fecha===iso);
-      html+=`<div style="min-height:40px;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:2px 3px;">${evs.map(c=>`<div class="calev${c.tipo==='retoque'?' ret':''}">${(c.pac?.nom||'').split(' ')[0]}: ${c.procs?.map(p=>p.nom).join('+')||'—'}</div>`).join('')}</div>`;
-    });
-  });
-  html+='</div></div>';
-  $('cal-content').innerHTML=html;
-}
-
-// ═══════════════════════════════════════
-// PRESUPUESTO IMPRIMIBLE
-// ═══════════════════════════════════════
-function abrirPresupuesto(id){
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  const costoQuir=c.precioQuirSug||0;
-  $('presup-content').innerHTML=`
-    <div style="font-family:'DM Sans',sans-serif;color:#1a1a1a;max-width:620px;margin:0 auto;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid #c9a86c;">
+function shell(body) {
+  const roleLabel = state.role === "direccion" ? "Direcci\xF3n" : "Recepci\xF3n";
+  const links = [
+    ["#/panel", "Panel"],
+    ["#/calculadora", "Calculadora"],
+    ["#/presupuestos", "Presupuestos"],
+    ["#/cirugias", "Cirug\xEDas"],
+    ["#/exportar", "Exportar"]
+  ];
+  if (state.role === "direccion") links.push(["#/maestros", "Tablas maestras"]);
+  return `
+    <header class="top">
+      <div class="bar">
         <div>
-          <div style="font-size:20px;font-weight:700;color:#8a6e3e;letter-spacing:.04em;">ART ESTHETIC CLINIC</div>
-          <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.08em;">Valencia, España</div>
+          <p class="brand">Art Esthetic Clinic \xB7 Valencia</p>
+          <p class="title">Control de cirug\xEDas</p>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:700;">PRESUPUESTO</div>
-          <div style="font-size:11px;color:#888;">${new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})}</div>
+        <div class="session">
+          <span>${esc(state.name || roleLabel)} \xB7 ${roleLabel}</span>
+          <button type="button" data-action="logout">Cerrar sesi\xF3n</button>
         </div>
       </div>
-      <div style="margin-bottom:20px;">
-        <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Paciente</div>
-        <div style="font-size:16px;font-weight:600;">${c.pac?.nom||'—'}</div>
-        ${c.pac?.dni?`<div style="font-size:12px;color:#666;">DNI/Pasaporte: ${c.pac.dni}</div>`:''}
-        ${c.pac?.tel?`<div style="font-size:12px;color:#666;">Tel: ${c.pac.tel}</div>`:''}
-      </div>
-      <div style="margin-bottom:20px;padding:14px;background:#f9f7f4;border-radius:8px;border-left:3px solid #c9a86c;">
-        <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Procedimientos</div>
-        ${(c.procs||[]).map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e8e2d9;font-size:13px;">
-          <span>${i+1}ª ${p.nom}</span>
-          <span style="font-weight:600;color:#8a6e3e;">${fmt(i===0?p.precio:p.precio*0.5)}</span>
-        </div>`).join('')}
-        <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:13px;">
-          <span>Honorarios médicos</span>
-          <span style="font-weight:600;color:#8a6e3e;">${fmt(c.h?.total||0)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;">
-          <span>Gastos de quirófano — base sin IVA (est.)</span>
-          <span style="font-weight:600;">${fmt(costoQuir)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:11px;color:#999;">
-          <span>IVA 21% quirófano (factura directa VITHAS)</span>
-          <span>${fmt(costoQuir*0.21)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px;color:#666;border-bottom:1px solid #e8e2d9;">
-          <span>Total quirófano con IVA</span>
-          <span style="font-weight:600;">${fmt(costoQuir*1.21)}</span>
-        </div>
-        ${c.implante?.costo?`<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid #e8e2d9;">
-          <span>Implantes ${c.implante.marca||''} ${c.implante.talla||''}</span>
-          <span style="font-weight:600;">${fmt(c.implante.costo)}</span>
-        </div>`:''}
-      </div>
-      <div style="background:#2d2a25;color:#fff;border-radius:8px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
-        <div><div style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Total presupuesto</div>
-        <div style="font-size:11px;color:rgba(255,255,255,.4);">Precios sin IVA · Quirófano estimado</div></div>
-        <div style="font-size:24px;font-weight:700;color:#c9a86c;">${fmt(c.pago?.precio||0)}</div>
-      </div>
-      <div style="font-size:11px;color:#999;line-height:1.6;padding:12px;background:#f5f5f5;border-radius:6px;">
-        <b>Condiciones:</b> Este presupuesto tiene una validez de 3 meses desde la fecha de emisión.<br>
-        <b>Honorarios médicos:</b> Exentos de IVA según Art. 20.Uno.3º LIVA (prestación de servicios médicos).<br>
-        <b>Gastos de quirófano:</b> Estimativo según tarifas VITHAS vigentes. La factura del hospital se emite directamente por VITHAS Virgen del Consuelo e incluye IVA al 21% sobre el importe base indicado.<br>
-        Prótesis, implantes, sangre y hemoderivados, estancias UCI y urgencias quedan excluidos de este presupuesto y se facturan aparte por el hospital.<br>
-        Los precios pueden variar en función del procedimiento definitivo realizado en quirófano.
-      </div>
-      <div style="margin-top:20px;font-size:11px;color:#999;text-align:center;">
-        ART ESTHETIC CLINIC S.L. · Calle Salamanca 35, Bajo Derecha · 46005 Valencia
-      </div>
-    </div>`;
-  $('mo-presup').classList.add('on');
+      <nav>${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}</nav>
+    </header>
+    <main>
+      ${state.error ? `<p class="warn">${esc(state.error)}</p>` : ""}
+      ${state.notice ? `<p class="ok">${esc(state.notice)}</p>` : ""}
+      ${body}
+    </main>
+    <footer>Uso interno. Los datos de pacientes son datos de salud.</footer>`;
 }
-function cerrarPresup(){$('mo-presup').classList.remove('on');}
-
-// ═══════════════════════════════════════
-// PAGOS DEL PACIENTE
-// ═══════════════════════════════════════
-function abrirPagoPac(id){
-  $('pp-cid').value=id;
-  $('pp-monto').value='';$('pp-fecha').value=hoy();
-  $('pp-concepto').value='';$('pp-forma').selectedIndex=0;
-  $('mo-pagopac').classList.add('on');
+function renderLogin() {
+  appRoot().innerHTML = `
+    <section class="login">
+      <p class="brand">Art Esthetic Clinic</p>
+      <h1>Control de cirug\xEDas</h1>
+      <p>Acceso del personal. Direcci\xF3n ve costes y m\xE1rgenes. Recepci\xF3n ve el precio al paciente y los cobros.</p>
+      ${state.error ? `<p class="warn">${esc(state.error)}</p>` : ""}
+      <form id="login">
+        <label>Correo<input name="email" type="email" required autocomplete="username"></label>
+        <label>Contrase\xF1a<input name="password" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Entrar</button>
+      </form>
+      ${state.useEmulator ? `<p class="hint">Conectado al emulador local. No usa un proyecto real.</p>` : ""}
+    </section>`;
+  document.getElementById("login").onsubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    state.error = "";
+    try {
+      await signInWithEmailAndPassword(state.auth, String(data.get("email")), String(data.get("password")));
+    } catch (error) {
+      state.error = "Correo o contrase\xF1a incorrectos.";
+      render();
+    }
+  };
 }
-function confirmarPagoPac(){
-  const id=$('pp-cid').value;
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  const monto=parseFloat($('pp-monto').value)||0;
-  if(!monto){alert('Introduce el importe.');return;}
-  if(!c.pagos)c.pagos=[];
-  c.pagos.push({monto,fecha:$('pp-fecha').value,concepto:$('pp-concepto').value.trim(),forma:$('pp-forma').value});
-  sal();$('mo-pagopac').classList.remove('on');rCirs();rAll();
+function dashboardModel() {
+  const today = todayMadrid();
+  const surgeries = state.surgeries.map((surgery) => {
+    const internal = state.surgeryInternals.find((item) => item.id === surgery.id);
+    const payouts = (internal?.payouts || []).map((payout) => ({
+      beneficiaryName: payout.beneficiaryName,
+      kind: payout.kind,
+      plannedCents: payout.plannedCents,
+      paidCents: (payout.payments || []).reduce((sum, payment) => sum + payment.amountCents, 0),
+      invoiceCents: payout.invoiceCents ?? null
+    }));
+    return {
+      id: surgery.id,
+      number: surgery.number,
+      patientName: surgery.patientName,
+      state: surgery.state,
+      scheduledOn: surgery.scheduledOn,
+      priceCents: surgery.priceCents,
+      plan: surgery.plan || [],
+      payments: state.payments.filter((payment) => payment.surgeryId === surgery.id).map((payment) => ({ concept: payment.concept, amountCents: payment.amountCents, paidOn: payment.paidOn })),
+      payouts
+    };
+  });
+  const margin = state.rates.find((item) => item.kind === "parameter" && item.code === "margen_alerta");
+  const days = state.rates.find((item) => item.kind === "parameter" && item.code === "dias_factura_pendiente");
+  const board = dashboardForRole(
+    buildDashboard({
+      surgeries,
+      today,
+      marginAlertBps: Math.round(Number(margin?.payload?.value || 0.15) * 1e4),
+      invoiceAfterDays: Number(days?.payload?.value || 15)
+    }),
+    state.role
+  );
+  board.alerts = board.alerts.filter((alert) => !state.dismissed.includes(alert.key));
+  return { today, board };
 }
-function elimPagoPac(id,idx){
-  const c=DATA.find(x=>x.id===id);if(!c||!c.pagos)return;
-  if(!confirm('¿Eliminar este pago?'))return;
-  c.pagos.splice(idx,1);sal();rCirs();
+function renderPanel() {
+  const emptyMasters = state.role === "direccion" && state.rates.length === 0;
+  const { today, board } = emptyMasters ? { today: todayMadrid(), board: null } : dashboardModel();
+  const setup = emptyMasters ? `<section class="card"><h2>Primer arranque</h2><p>Las tablas maestras est\xE1n vac\xEDas.</p><button type="button" data-action="seed">Cargar tablas maestras iniciales</button></section>` : "";
+  const demo = state.useEmulator && state.role === "direccion" ? `<section class="card"><h2>Emulador</h2><p>Este bot\xF3n solo aparece contra el emulador. Crea tres pacientes ficticios.</p><button type="button" data-action="demo">Cargar datos de prueba</button></section>` : "";
+  if (!board) {
+    appRoot().innerHTML = shell(`${setup}${demo}`);
+    return;
+  }
+  const alerts = board.alerts.map(
+    (alert) => `<li><a href="${esc(alert.href.replace("/cirugias/", "#/cirugias/"))}">${esc(alert.title)}</a><p>${esc(alert.detail)}</p><button type="button" data-action="dismiss" data-key="${esc(alert.key)}">Ocultar</button></li>`
+  ).join("");
+  const upcoming = board.upcoming.map(
+    (item) => `<li><a href="#/cirugias/${esc(item.id)}">${esc(formatDateES(item.scheduledOn))} \xB7 ${esc(item.patientName)}</a><span>${esc(item.number)} \xB7 pendiente ${euro(item.pendingCents)}</span></li>`
+  ).join("");
+  const pending = board.pendingCollections.map((item) => `<li><a href="#/cirugias/${esc(item.id)}">${esc(item.patientName)}</a><span>${euro(item.pendingCents)}</span></li>`).join("");
+  const overdue = board.overdue.map(
+    (item) => `<li><a href="#/cirugias/${esc(item.id)}">${esc(item.patientName)} \xB7 ${item.concept === "anticipo" ? "Anticipo" : "Saldo"}</a><span>Venci\xF3 el ${esc(formatDateES(item.dueOn))} \xB7 ${euro(item.amountCents)}</span></li>`
+  ).join("");
+  let internal = "";
+  if (board.internal) {
+    const payouts = board.pendingPayouts.map((item) => `<li><span>${esc(item.beneficiaryName)}</span><span>${euro(item.pendingCents)}</span></li>`).join("");
+    const invoices = board.missingInvoices.map(
+      (item) => `<li><a href="#/cirugias/${esc(item.id)}">${esc(item.number)} \xB7 ${esc(item.patientName)}</a><span>Cirug\xEDa el ${esc(formatDateES(item.scheduledOn))} \xB7 hace ${item.days} d\xEDas</span></li>`
+    ).join("");
+    const months = board.months.map((month) => `<li><span>${esc(month.month)}</span><span>Previsto ${euro(month.plannedCents)}</span><span>Real ${euro(month.actualCents)}</span></li>`).join("");
+    internal = `
+      <section class="grid">
+        <article class="card"><h2>Pagos pendientes por beneficiario</h2><ul>${payouts || "<li>No quedan pagos pendientes.</li>"}</ul></article>
+        <article class="card"><h2>Factura de VITHAS</h2><ul>${invoices || "<li>No falta ninguna factura de una cirug\xEDa ya realizada.</li>"}</ul></article>
+      </section>
+      <section class="card"><h2>Margen del mes</h2><ul>${months || "<li>Sin cirug\xEDas con fecha.</li>"}</ul></section>`;
+  }
+  appRoot().innerHTML = shell(`
+    ${setup}${demo}
+    <p class="eyebrow">Panel \xB7 ${state.role === "direccion" ? "Direcci\xF3n" : "Recepci\xF3n"} \xB7 ${esc(formatDateES(today))}</p>
+    <h1>Hoy en la cl\xEDnica</h1>
+    <p class="lead">${state.role === "direccion" ? "Cirug\xEDas, cobros, pagos a beneficiarios, facturas y margen." : "Cirug\xEDas y cobros del paciente. Los costes, los pagos internos y el margen no se muestran."}</p>
+    <section class="card"><h2>Alertas</h2><ul class="alerts">${alerts || "<li>No hay alertas abiertas.</li>"}</ul></section>
+    <section class="grid">
+      <article class="card"><h2>Pr\xF3ximas cirug\xEDas</h2><ul>${upcoming || "<li>No hay cirug\xEDas con fecha a partir de hoy.</li>"}</ul></article>
+      <article class="card"><h2>Cobros pendientes</h2><ul>${pending || "<li>No queda saldo pendiente.</li>"}</ul></article>
+    </section>
+    <section class="card"><h2>Vencidos</h2><ul>${overdue || "<li>Ning\xFAn anticipo ni saldo est\xE1 fuera de plazo.</li>"}</ul></section>
+    ${internal}
+  `);
 }
-
-// ═══════════════════════════════════════
-// ACCIONES
-// ═══════════════════════════════════════
-function setEst(id,e){const c=DATA.find(x=>x.id===id);if(!c)return;c.estado=e;sal();rCirs();}
-
-function sPP(id,r,pag){
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  if(!c.hp)c.hp={};
-  if(pag){
-    abrirMP('Pago — '+({cir:'Cirujano',ay:'Ayudante',an:'Anestesiólogo',ins:'Instrumentista'}[r]||r),(f,forma)=>{
-      c.hp[r]={pagado:true,fecha:f,forma};sal();rCirs();if($('pg-honorarios').classList.contains('on'))rHon();
-    });
-  }else{c.hp[r]={pagado:false,fecha:'',forma:''};sal();rCirs();if($('pg-honorarios').classList.contains('on'))rHon();}
+function procedureOptions(selected) {
+  const list = (state.menu?.procedures || []).filter((item) => item.active).sort((a, b) => a.sortOrder - b.sortOrder);
+  return [`<option value="">\u2014</option>`].concat(list.map((item) => `<option value="${esc(item.id)}" ${item.id === selected ? "selected" : ""}>${esc(item.name)}</option>`)).join("");
 }
-
-function sAntPag(id){
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  abrirMP('Anticipo quirófano — '+(c.q?.hosp||'VITHAS'),(f,forma)=>{
-    c.q.antPag=true;c.q.fechaAnticipo=f;c.q.formaAnticipo=forma;sal();rCirs();
+function renderCalculator() {
+  const prefill = route().params.get("solicitud");
+  const request = state.solicitudes.find((item) => item.id === prefill);
+  const issued = request?.issuedOn || todayMadrid();
+  appRoot().innerHTML = shell(`
+    <p class="eyebrow">Calculadora</p>
+    <h1>${state.role === "direccion" ? "Precio con la tarifa vigente" : "Solicitud de presupuesto"}</h1>
+    <p class="lead">${state.role === "direccion" ? "El presupuesto guardado conserva las tarifas de hoy. Recepci\xF3n ver\xE1 el precio y no los costes." : "Recepci\xF3n no lee las tarifas. La solicitud llega a Direcci\xF3n, que emite el precio."}</p>
+    <form id="calc" class="card grid-form">
+      <label>Paciente<input name="patientName" required value="${esc(request?.patientName || "")}"></label>
+      <label>DNI<input name="dni" value="${esc(request?.dni || "")}"></label>
+      <label>Tel\xE9fono<input name="phone" value="${esc(request?.phone || "")}"></label>
+      <label>Correo<input name="email" value="${esc(request?.email || "")}"></label>
+      <label>Fecha del presupuesto<input name="issuedOn" type="date" value="${esc(issued)}" required></label>
+      <label>Fecha de cirug\xEDa<input name="surgeryOn" type="date" value="${esc(request?.surgeryOn || "")}"></label>
+      <label>Procedimiento 1<select name="p1">${procedureOptions(request?.procedureIds?.[0] || "")}</select></label>
+      <label>Procedimiento 2<select name="p2">${procedureOptions(request?.procedureIds?.[1] || "")}</select></label>
+      <label>Procedimiento 3<select name="p3">${procedureOptions(request?.procedureIds?.[2] || "")}</select></label>
+      <fieldset><legend>Tecnolog\xEDa</legend>${(state.menu?.technologies || []).map((item) => `<label class="check"><input type="checkbox" name="tech" value="${esc(item.code)}" ${(request?.technologyCodes || []).includes(item.code) ? "checked" : ""}> ${esc(item.name)}</label>`).join("")}</fieldset>
+      <fieldset><legend>Pr\xF3tesis y extras</legend>${(state.menu?.prostheses || []).map((item) => `<label class="check"><input type="checkbox" name="pros" value="${esc(item.code)}"> ${esc(item.name)}</label>`).join("")}${(state.menu?.extras || []).filter((item) => item.code !== "prenda").map((item) => `<label class="check"><input type="checkbox" name="extra" value="${esc(item.code)}"> ${esc(item.name)}</label>`).join("")}</fieldset>
+      <label>Prendas<input name="garments" type="number" min="0" value="${request?.garmentCount ?? 0}"></label>
+      ${state.role === "direccion" ? `<label>Margen %<input name="margin" value="20"></label>` : ""}
+      <div class="actions">
+        ${state.role === "direccion" ? `<button type="button" data-action="preview">Calcular</button><button type="submit">Guardar presupuesto</button>` : `<button type="submit">Enviar solicitud</button>`}
+        <button type="button" data-action="example">Ejemplo de 3 procedimientos</button>
+      </div>
+    </form>
+    <div id="preview"></div>
+  `);
+  const form = document.getElementById("calc");
+  const syncGarments = () => {
+    const ids = ["p1", "p2", "p3"].map((name) => new FormData(form).get(name)).filter(Boolean);
+    const chosen = (state.menu?.procedures || []).filter((item) => ids.includes(item.id));
+    if (document.activeElement?.name !== "garments") form.garments.value = String(defaultGarmentCount(chosen));
+  };
+  form.onchange = syncGarments;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    await saveCalculator(new FormData(form), request?.id || null);
+  };
+}
+function readCalc(data) {
+  const procedureIds = ["p1", "p2", "p3"].map((name) => String(data.get(name) || "")).filter(Boolean);
+  return {
+    patientName: String(data.get("patientName") || "").trim(),
+    dni: String(data.get("dni") || "").trim(),
+    phone: String(data.get("phone") || "").trim(),
+    email: String(data.get("email") || "").trim(),
+    issuedOn: String(data.get("issuedOn") || ""),
+    surgeryOn: String(data.get("surgeryOn") || "") || null,
+    procedureIds,
+    technologyCodes: data.getAll("tech").map(String),
+    prosthesisCodes: data.getAll("pros").map(String),
+    extraCodes: data.getAll("extra").map(String),
+    garmentCount: Number(data.get("garments") || 0),
+    margin: String(data.get("margin") || "").replace(",", ".")
+  };
+}
+function quoteFromForm(input) {
+  const margin = input.margin ? String(Number(input.margin) / 100) : void 0;
+  const rate = card(input.issuedOn, margin);
+  return calculateBudget(rate, {
+    procedureIds: input.procedureIds,
+    technologyCodes: input.technologyCodes,
+    prosthesisCodes: input.prosthesisCodes,
+    optionalFixedCostCodes: input.extraCodes,
+    garmentCount: input.garmentCount
   });
 }
-
-function sAp(id,k,si,pag){
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  if(pag){
-    abrirMP('Pago aparatología — '+(c.ap[k]?.socios[si]?.nom||''),(f,forma)=>{
-      c.ap[k].socios[si].pag=true;c.ap[k].socios[si].fechaPago=f;c.ap[k].socios[si].formaPago=forma;sal();rCirs();
+async function saveCalculator(data, solicitudId) {
+  state.error = "";
+  const input = readCalc(data);
+  if (input.patientName.length < 3) return fail("Indique el nombre del paciente.");
+  if (!isIsoDate(input.issuedOn) || input.procedureIds.length === 0) return fail("Indique la fecha y al menos un procedimiento.");
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  if (state.role !== "direccion") {
+    await setDoc(doc(state.db, "solicitudes", crypto.randomUUID()), {
+      patientName: input.patientName,
+      dni: input.dni,
+      phone: input.phone,
+      email: input.email,
+      procedureIds: input.procedureIds,
+      technologyCodes: input.technologyCodes,
+      prosthesisCodes: input.prosthesisCodes,
+      extraCodes: input.extraCodes,
+      garmentCount: input.garmentCount,
+      issuedOn: input.issuedOn,
+      surgeryOn: input.surgeryOn || "",
+      createdAt: now,
+      createdBy: state.user.uid,
+      status: "pendiente"
     });
-  }else{c.ap[k].socios[si].pag=false;c.ap[k].socios[si].fechaPago='';c.ap[k].socios[si].formaPago='';sal();rCirs();}
+    state.notice = "Solicitud enviada a Direcci\xF3n.";
+    location.hash = "#/presupuestos";
+    return;
+  }
+  let result;
+  try {
+    result = quoteFromForm(input);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "No se ha podido calcular.");
+  }
+  const patientId = crypto.randomUUID();
+  const budgetId = crypto.randomUUID();
+  const publicBudget = publicBudgetFields({
+    number: nextNumber(state.budgets, "P"),
+    patientId,
+    patientName: input.patientName,
+    dni: input.dni,
+    phone: input.phone,
+    email: input.email,
+    issuedOn: input.issuedOn,
+    result,
+    surgeryOn: input.surgeryOn,
+    createdAt: now,
+    createdBy: state.user.uid
+  });
+  const batch = writeBatch(state.db);
+  batch.set(doc(state.db, "patients", patientId), {
+    fullName: input.patientName,
+    dni: input.dni,
+    phone: input.phone,
+    email: input.email,
+    createdAt: now,
+    createdBy: state.user.uid
+  });
+  batch.set(doc(state.db, "budgets", budgetId), publicBudget);
+  batch.set(doc(state.db, "budgetInternals", budgetId), defined({
+    result,
+    costCents: result.costCents,
+    marginCents: result.marginCents,
+    priceExVatCents: result.priceExVatCents
+  }));
+  if (solicitudId) batch.update(doc(state.db, "solicitudes", solicitudId), { status: "emitida" });
+  await batch.commit();
+  state.notice = `Presupuesto ${publicBudget.number} guardado.`;
+  location.hash = `#/presupuestos/${budgetId}`;
 }
-
-function sApSoc(id,k,si,pag){
-  const c=DATA.find(x=>x.id===id);if(!c)return;
-  if(pag){
-    abrirMP('Pago aparatología — '+(c.ap[k]?.socios[si]?.nom||''),(f,forma)=>{
-      c.ap[k].socios[si].pag=true;c.ap[k].socios[si].fechaPago=f;c.ap[k].socios[si].formaPago=forma;sal();rAp();
+function fail(message) {
+  state.error = message;
+  render();
+}
+function renderPreview(result) {
+  const box = document.getElementById("preview");
+  if (!box || !result) return;
+  const lines = state.role === "direccion" ? result.lines.map((line) => `<li><span>${esc(line.label)}</span><span>${euro(line.costCents)}</span></li>`).join("") : "";
+  box.innerHTML = `<section class="price"><p>Precio al paciente</p><strong>${euro(result.priceCents)}</strong><p>Anticipo m\xEDnimo ${euro(result.depositCents)}. El saldo se paga una semana antes de la cirug\xEDa.</p>${lines ? `<ul>${lines}</ul><p>Coste ${euro(result.costCents)} \xB7 margen real ${euro(result.marginCents)}</p>` : ""}</section>`;
+}
+function renderBudgets() {
+  const { path } = route();
+  const id = path.split("/")[2];
+  if (id) return renderBudget(id);
+  const requests = state.solicitudes.filter((item) => item.status !== "emitida").map(
+    (item) => `<li><span>${esc(item.patientName)} \xB7 ${(item.procedureIds || []).length} procedimientos</span>${state.role === "direccion" ? `<a href="#/calculadora?solicitud=${esc(item.id)}">Valorar</a>` : "<span>Pendiente de Direcci\xF3n</span>"}</li>`
+  ).join("");
+  const rows = state.budgets.map(
+    (budget) => `<li><a href="#/presupuestos/${esc(budget.id)}">${esc(budget.number)} \xB7 ${esc(budget.patientName)}</a><span>${esc(formatDateES(budget.issuedOn))} \xB7 ${euro(budget.priceCents)}</span></li>`
+  ).join("");
+  appRoot().innerHTML = shell(`
+    <h1>Presupuestos</h1>
+    ${requests ? `<section class="card"><h2>Solicitudes</h2><ul>${requests}</ul></section>` : ""}
+    <section class="card"><ul>${rows || "<li>Todav\xEDa no hay presupuestos emitidos.</li>"}</ul></section>
+  `);
+}
+function renderBudget(id) {
+  const budget = state.budgets.find((item) => item.id === id);
+  if (!budget) return fail("No se ha encontrado el presupuesto.");
+  const internal = state.internals.find((item) => item.id === id);
+  const surgery = state.surgeries.find((item) => item.budgetId === id);
+  appRoot().innerHTML = shell(`
+    <p class="eyebrow">${esc(budget.number)}</p>
+    <h1>${esc(budget.patientName)}</h1>
+    <section class="price"><p>Precio al paciente, IVA incluido</p><strong>${euro(budget.priceCents)}</strong><p>Anticipo ${euro(budget.depositCents)} \xB7 saldo ${euro(budget.balanceCents)}</p>${internal ? `<p>Coste ${euro(internal.costCents)} \xB7 margen ${euro(internal.marginCents)}</p>` : ""}</section>
+    <ul>${(budget.procedureNames || []).map((name) => `<li>${esc(name)}</li>`).join("")}</ul>
+    <div class="actions">
+      <a class="button" href="#/documento/presupuesto/${esc(id)}">PDF para el paciente</a>
+      ${state.role === "direccion" && !surgery ? `<form id="open"><label>Fecha de cirug\xEDa<input name="scheduledOn" type="date" value="${esc(budget.surgeryOn || "")}"></label><button type="submit">Abrir cirug\xEDa</button></form>` : ""}
+      ${surgery ? `<a href="#/cirugias/${esc(surgery.id)}">Ver cirug\xEDa ${esc(surgery.number)}</a>` : ""}
+    </div>
+  `);
+  const form = document.getElementById("open");
+  if (form) {
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      await openSurgery(budget, internal, String(new FormData(form).get("scheduledOn") || "") || null);
+    };
+  }
+}
+async function openSurgery(budget, internal, scheduledOn) {
+  if (!internal?.result) return fail("Falta el c\xE1lculo interno de este presupuesto.");
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const surgeryId = crypto.randomUUID();
+  const plan = buildPaymentPlan(budget.priceCents, scheduledOn, 3e3, 7, budget.depositCents);
+  const payouts = plannedPayouts(internal.result.lines, {
+    surgeon: person("cirujano_principal"),
+    assistant: person("ayudante"),
+    anaesthesia: person("anestesista"),
+    nursing: person("enfermeria")
+  }).map((payout) => ({ ...payout, id: crypto.randomUUID(), paidCents: 0, invoiceCents: null, payments: [] }));
+  const batch = writeBatch(state.db);
+  batch.set(doc(state.db, "surgeries", surgeryId), {
+    number: nextNumber(state.surgeries, "C"),
+    budgetId: budget.id,
+    patientId: budget.patientId,
+    patientName: budget.patientName,
+    state: "presupuestada",
+    scheduledOn,
+    performedOn: null,
+    priceCents: budget.priceCents,
+    depositCents: budget.depositCents,
+    balanceCents: budget.balanceCents,
+    balanceDueOn: plan[1]?.dueOn || null,
+    plan,
+    createdAt: now,
+    createdBy: state.user.uid
+  });
+  batch.set(doc(state.db, "surgeryInternals", surgeryId), {
+    payouts,
+    costCents: internal.costCents,
+    marginCents: internal.marginCents
+  });
+  await batch.commit();
+  state.notice = "Cirug\xEDa abierta.";
+  location.hash = `#/cirugias/${surgeryId}`;
+}
+function renderSurgeries() {
+  const { path, params } = route();
+  const id = path.split("/")[2];
+  if (id) return renderSurgery(id, params.get("error") || "");
+  const estado = params.get("estado") || "";
+  const mes = params.get("mes") || "";
+  const months = [...new Set(state.surgeries.map((item) => item.scheduledOn?.slice(0, 7)).filter(Boolean))].sort();
+  const items = state.surgeries.filter((item) => !estado || item.state === estado).filter((item) => {
+    if (!mes) return true;
+    if (mes === "sin-fecha") return !item.scheduledOn;
+    return item.scheduledOn?.slice(0, 7) === mes;
+  });
+  appRoot().innerHTML = shell(`
+    <h1>Cirug\xEDas</h1>
+    <form class="filters" method="get" id="filters">
+      <label>Estado<select name="estado"><option value="">Todos</option>${SURGERY_STATES.map((item) => `<option ${item === estado ? "selected" : ""}>${item}</option>`).join("")}</select></label>
+      <label>Mes<select name="mes"><option value="">Todos</option><option value="sin-fecha">Sin fecha</option>${months.map((month) => `<option ${month === mes ? "selected" : ""}>${month}</option>`).join("")}</select></label>
+      <button type="submit">Filtrar</button>
+    </form>
+    <ul class="card">${items.map((item) => {
+    const received = state.payments.filter((payment) => payment.surgeryId === item.id).reduce((sum, payment) => sum + payment.amountCents, 0);
+    return `<li><a href="#/cirugias/${esc(item.id)}">${esc(item.number)} \xB7 ${esc(item.patientName)}</a><span>${esc(SURGERY_STATE_LABEL[item.state] || item.state)} \xB7 pendiente ${euro((item.priceCents || 0) - received)}</span></li>`;
+  }).join("") || "<li>No hay cirug\xEDas con ese filtro.</li>"}</ul>
+  `);
+  document.getElementById("filters").onsubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    location.hash = `#/cirugias?estado=${encodeURIComponent(String(data.get("estado") || ""))}&mes=${encodeURIComponent(String(data.get("mes") || ""))}`;
+  };
+}
+function renderSurgery(id, error) {
+  const surgery = state.surgeries.find((item) => item.id === id);
+  if (!surgery) return fail("No se ha encontrado la cirug\xEDa.");
+  const received = state.payments.filter((payment) => payment.surgeryId === id);
+  const position = paymentPosition(surgery.priceCents, surgery.plan || [], received.map((payment) => ({ concept: payment.concept, amountCents: payment.amountCents, paidOn: payment.paidOn })), todayMadrid());
+  const internal = state.surgeryInternals.find((item) => item.id === id);
+  const plan = (surgery.plan || []).map((line) => `<li><span>${line.concept === "anticipo" ? "Anticipo" : "Saldo"} ${euro(line.amountCents)}</span><span>Vence ${line.dueOn ? esc(formatDateES(line.dueOn)) : "sin fecha"}</span></li>`).join("");
+  const pays = received.map((payment) => `<li>${esc(formatDateES(payment.paidOn))} \xB7 ${euro(payment.amountCents)} \xB7 ${esc(payment.method)} \xB7 ${esc(payment.concept)}</li>`).join("");
+  let costs = "";
+  if (internal && state.role === "direccion") {
+    const comparison = marginComparison({
+      priceCents: surgery.priceCents,
+      ivaBps: 2100,
+      payouts: (internal.payouts || []).map((payout) => ({
+        kind: payout.kind,
+        plannedCents: payout.plannedCents,
+        paidCents: (payout.payments || []).reduce((sum, payment) => sum + payment.amountCents, 0),
+        invoiceCents: payout.invoiceCents ?? null
+      }))
     });
-  }else{c.ap[k].socios[si].pag=false;c.ap[k].socios[si].fechaPago='';c.ap[k].socios[si].formaPago='';sal();rAp();}
+    const rows = (internal.payouts || []).map((payout) => {
+      const paid = (payout.payments || []).reduce((sum, payment) => sum + payment.amountCents, 0);
+      const basis = payout.kind === "quirofano" && payout.invoiceCents != null ? payout.invoiceCents : payout.plannedCents;
+      return `<li><strong>${esc(payout.beneficiaryName)}</strong> ${esc(payout.kind)} \xB7 previsto ${euro(payout.plannedCents)}${payout.invoiceCents ? ` \xB7 factura ${euro(payout.invoiceCents)}` : ""} \xB7 ${payoutCashStatus(basis, paid)} ${euro(paid)}
+          <form data-payout="${esc(payout.id)}" class="inline"><input name="paidOn" type="date" value="${esc(todayMadrid())}" required><input name="amount" placeholder="Importe" required><select name="method"><option>transferencia</option><option>tarjeta</option><option>bizum</option><option>efectivo</option></select><button>Anotar pago</button></form>
+          ${payout.kind === "quirofano" ? `<form data-invoice="${esc(payout.id)}" class="inline"><input name="amount" placeholder="Factura VITHAS" required><button>Guardar factura</button></form>` : ""}
+        </li>`;
+    }).join("");
+    costs = `<section class="card"><h2>Margen</h2><p>Previsto ${euro(comparison.plannedMarginCents)} \xB7 real ${euro(comparison.actualMarginCents)}</p><h2>Pagos a beneficiarios</h2><ul>${rows}</ul></section>`;
+  }
+  appRoot().innerHTML = shell(`
+    ${error ? `<p class="warn">${esc(error)}</p>` : ""}
+    <p class="eyebrow">${esc(surgery.number)}</p>
+    <h1>${esc(surgery.patientName)}</h1>
+    <section class="price"><p>${esc(SURGERY_STATE_LABEL[surgery.state] || surgery.state)}</p><strong>${euro(surgery.priceCents)}</strong><p>Cobrado ${euro(position.paidCents)} \xB7 pendiente ${euro(position.pendingCents)}</p>${position.overdue.map((line) => `<p class="warn">${esc(line.concept)} vencido el ${esc(formatDateES(line.dueOn))}</p>`).join("")}</section>
+    <div class="actions"><a class="button" href="#/documento/cirugia/${esc(id)}">PDF para el paciente</a></div>
+    ${state.role === "direccion" ? `<form id="state" class="inline"><select name="state">${SURGERY_STATES.map((item) => `<option ${item === surgery.state ? "selected" : ""}>${item}</option>`).join("")}</select><button>Guardar estado</button></form><form id="date" class="inline"><input name="scheduledOn" type="date" value="${esc(surgery.scheduledOn || "")}" required><button>Actualizar fecha</button></form>` : `<p>Recepci\xF3n consulta el estado, el plan y los cobros.</p>`}
+    <section class="card"><h2>Plan de cobro</h2><ul>${plan}</ul><h2>Cobros</h2><ul>${pays || "<li>Todav\xEDa no hay cobros.</li>"}</ul>
+      <form id="pay" class="inline"><input name="paidOn" type="date" value="${esc(todayMadrid())}" required><input name="amount" placeholder="Importe" required><select name="method"><option>transferencia</option><option>tarjeta</option><option>bizum</option><option>efectivo</option></select><select name="concept"><option>anticipo</option><option>saldo</option><option>otro</option></select><button>Anotar cobro</button></form>
+    </section>
+    ${costs}
+  `);
+  const pay = document.getElementById("pay");
+  pay.onsubmit = async (event) => {
+    event.preventDefault();
+    await addPayment(id, new FormData(pay));
+  };
+  const stateForm = document.getElementById("state");
+  if (stateForm) {
+    stateForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const next = String(new FormData(stateForm).get("state"));
+      const performedOn = surgery.performedOn || (["realizada", "cobrada", "liquidada"].includes(next) ? surgery.scheduledOn || todayMadrid() : null);
+      await updateDoc(doc(state.db, "surgeries", id), { state: next, performedOn });
+      await reload();
+      render();
+    };
+  }
+  const dateForm = document.getElementById("date");
+  if (dateForm) {
+    dateForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const scheduledOn = String(new FormData(dateForm).get("scheduledOn"));
+      const plan2 = buildPaymentPlan(surgery.priceCents, scheduledOn, 3e3, 7, surgery.depositCents);
+      await updateDoc(doc(state.db, "surgeries", id), { scheduledOn, balanceDueOn: plan2[1]?.dueOn || null, plan: plan2 });
+      await reload();
+      render();
+    };
+  }
+  document.querySelectorAll("[data-payout]").forEach((form) => {
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      await addPayout(id, form.dataset.payout, new FormData(form));
+    };
+  });
+  document.querySelectorAll("[data-invoice]").forEach((form) => {
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const amount = parseEurosToCents(String(new FormData(form).get("amount")));
+      const payouts = internal.payouts.map((payout) => payout.id === form.dataset.invoice ? { ...payout, invoiceCents: amount } : payout);
+      await updateDoc(doc(state.db, "surgeryInternals", id), { payouts });
+      await reload();
+      render();
+    };
+  });
 }
-
-function elimC(id){
-  const c=DATA.find(x=>x.id===id);
-  if(!c||!confirm('¿Eliminar la intervención de '+c.pac?.nom+'?'))return;
-  DATA=DATA.filter(x=>x.id!==id);sal();fbDelete(id);rCirs();rPanel();rAlertas();
+async function addPayment(id, data) {
+  const amountCents = parseEurosToCents(String(data.get("amount")));
+  const method = String(data.get("method"));
+  if (method === "efectivo" && amountCents >= CASH_LIMIT_CENTS) {
+    location.hash = `#/cirugias/${id}?error=${encodeURIComponent("El efectivo no puede ser de 1.000 \u20AC o m\xE1s.")}`;
+    return;
+  }
+  await setDoc(doc(state.db, "payments", crypto.randomUUID()), {
+    surgeryId: id,
+    paidOn: String(data.get("paidOn")),
+    amountCents,
+    method,
+    concept: String(data.get("concept")),
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    createdBy: state.user.uid
+  });
+  await reload();
+  render();
 }
-
-function exportCon(){
-  const sel=($('con-mes')?.value)||'';
-  const lista=sel?DATA.filter(c=>c.fecha?.startsWith(sel)):DATA;
-  if(!lista.length){alert('Sin datos para exportar.');return;}
-  const rows=lista.map(c=>{const h=c.h||{};const q=c.q||{};return{
-    'Paciente':c.pac?.nom,'Fecha':fF(c.fecha),'Tipo':c.tipo||'cirugia',
-    'Procedimientos':c.procs?.map(p=>p.nom).join(' + ')||'—',
-    'Estado':ELBL[c.estado]||c.estado,
-    'Cirujano':c.eq?.cir,'Honor.Cir':h.cir||0,'Pagado Cir':c.hp?.cir?.pagado?'Sí':'No','Fecha Pago Cir':c.hp?.cir?.fecha||'',
-    'Ayudante':c.eq?.ay,'Honor.Ay':h.ay||0,'Pagado Ay':c.hp?.ay?.pagado?'Sí':'No',
-    'Anestesiólogo':c.eq?.an,'Honor.An':h.an||0,'Pagado An':c.hp?.an?.pagado?'Sí':'No',
-    'Instrumentista':c.eq?.ins,'Honor.Ins':h.ins||0,'Pagado Ins':c.hp?.ins?.pagado?'Sí':'No',
-    'Total Honorarios':h.total||0,
-    'Hospital':q.hosp,'Estimado VITHAS':c.precioQuirSug||0,
-    'Anticipo':q.ant||0,'Fecha Anticipo':fF(q.fechaAnticipo),'Forma Anticipo':q.formaAnticipo||'',
-    'Factura':q.fac||0,'Fecha Factura':fF(q.fechaFact),'Diferencia Quirófano':(q.ant||0)-(q.fac||0),
-    'Precio Paciente':c.pago?.precio||0,'Cobrado Paciente':totalPagadoPac(c),
-    'Saldo Paciente':Math.max((c.pago?.precio||0)-totalPagadoPac(c),0),
-  };});
-  const ws=XLSX.utils.json_to_sheet(rows);
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Consolidado');
-  XLSX.writeFile(wb,'ART_'+(sel||'total')+'.xlsx');
+async function addPayout(id, payoutId, data) {
+  const internal = state.surgeryInternals.find((item) => item.id === id);
+  const amountCents = parseEurosToCents(String(data.get("amount")));
+  const payouts = internal.payouts.map((payout) => {
+    if (payout.id !== payoutId) return payout;
+    const payments = [...payout.payments || [], { paidOn: String(data.get("paidOn")), amountCents, method: String(data.get("method")) }];
+    return { ...payout, payments, paidCents: payments.reduce((sum, payment) => sum + payment.amountCents, 0) };
+  });
+  await updateDoc(doc(state.db, "surgeryInternals", id), { payouts });
+  await reload();
+  render();
 }
+function renderDocument() {
+  const parts = route().path.split("/");
+  const kind = parts[2];
+  const id = parts[3];
+  const budget = kind === "presupuesto" ? state.budgets.find((item) => item.id === id) : null;
+  const surgery = kind === "cirugia" ? state.surgeries.find((item) => item.id === id) : null;
+  const source = budget || (surgery ? state.budgets.find((item) => item.id === surgery.budgetId) : null);
+  if (!source && !surgery) return fail("No se ha encontrado el documento.");
+  const quote = {
+    number: source?.number || surgery.number,
+    issuedOn: source?.issuedOn || surgery.createdAt.slice(0, 10),
+    patientName: source?.patientName || surgery.patientName,
+    dni: source?.dni || "",
+    phone: source?.phone || "",
+    email: source?.email || "",
+    procedures: source?.procedureNames || [],
+    priceCents: source?.priceCents || surgery.priceCents,
+    depositCents: source?.depositCents || surgery.depositCents,
+    balanceCents: source?.balanceCents || surgery.balanceCents,
+    surgeryOn: surgery?.scheduledOn || source?.surgeryOn || null,
+    validDays: 30
+  };
+  const html = patientQuoteHtml(quote);
+  appRoot().innerHTML = shell(`<div class="actions"><button type="button" id="print">Imprimir o guardar PDF</button></div><iframe id="letter" title="Presupuesto del paciente"></iframe>`);
+  const frame = document.getElementById("letter");
+  frame.srcdoc = html;
+  document.getElementById("print").onclick = () => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const popup = window.open(url, "_blank");
+    if (popup) popup.onload = () => popup.print();
+  };
+}
+function renderExport() {
+  const { params } = route();
+  const from = params.get("desde") || "";
+  const to = params.get("hasta") || "";
+  const income = incomeRows(
+    state.payments.map((payment) => {
+      const surgery = state.surgeries.find((item) => item.id === payment.surgeryId);
+      const patient = state.patients.find((item) => item.id === surgery?.patientId);
+      return {
+        paidOn: payment.paidOn,
+        amountCents: payment.amountCents,
+        method: payment.method,
+        concept: payment.concept,
+        patientName: surgery?.patientName || patient?.fullName || "Paciente",
+        nif: patient?.dni || surgery?.dni || "",
+        surgeryNumber: surgery?.number || ""
+      };
+    }),
+    from || null,
+    to || null
+  );
+  let expenses = [];
+  if (state.role === "direccion") {
+    const sources = [];
+    for (const internal of state.surgeryInternals) {
+      const surgery = state.surgeries.find((item) => item.id === internal.id);
+      for (const payout of internal.payouts || []) {
+        const nif = state.rates.find((item) => item.kind === "professional" && item.payload?.name === payout.beneficiaryName)?.payload?.nif || "";
+        for (const payment of payout.payments || []) {
+          sources.push({
+            paidOn: payment.paidOn,
+            amountCents: payment.amountCents,
+            method: payment.method,
+            beneficiaryName: payout.beneficiaryName,
+            nif: String(nif || ""),
+            kind: payout.kind,
+            surgeryNumber: surgery?.number || ""
+          });
+        }
+      }
+    }
+    expenses = expenseRows(sources, from || null, to || null);
+  }
+  const table = (rows) => `<table><thead><tr><th>Fecha</th><th>Contacto</th><th>NIF</th><th>Concepto</th><th>Base</th><th>IVA</th><th>Total</th><th>Forma</th><th>Cirug\xEDa</th></tr></thead><tbody>${rows.map(
+    (row2) => `<tr><td>${esc(formatDateES(row2.date))}</td><td>${esc(row2.contact)}</td><td>${esc(row2.nif || "\u2014")}</td><td>${esc(row2.concept)}</td><td>${euro(row2.baseCents)}</td><td>${euro(row2.ivaCents)}</td><td>${euro(row2.totalCents)}</td><td>${esc(row2.method)}</td><td>${esc(row2.reference)}</td></tr>`
+  ).join("")}</tbody></table>`;
+  const incomeTotals = holdedTotals(income);
+  appRoot().innerHTML = shell(`
+    <h1>Exportar a Holded</h1>
+    <form id="range" class="inline"><label>Desde<input type="date" name="desde" value="${esc(from)}"></label><label>Hasta<input type="date" name="hasta" value="${esc(to)}"></label><button>Filtrar</button></form>
+    <section class="card"><h2>Cobros de pacientes</h2><p>${income.length} l\xEDneas \xB7 total ${euro(incomeTotals.totalCents)}</p><div class="actions"><button type="button" data-export="cobros" data-format="csv">CSV</button><button type="button" data-export="cobros" data-format="xlsx">Excel</button></div>${table(income)}</section>
+    ${state.role === "direccion" ? `<section class="card"><h2>Pagos a beneficiarios</h2><p>${expenses.length} l\xEDneas \xB7 total ${euro(holdedTotals(expenses).totalCents)}</p><div class="actions"><button type="button" data-export="pagos" data-format="csv">CSV</button><button type="button" data-export="pagos" data-format="xlsx">Excel</button></div>${table(expenses)}</section>` : `<p>Recepci\xF3n exporta los cobros del paciente. Los pagos a beneficiarios los exporta Direcci\xF3n.</p>`}
+  `);
+  state.exportRows = { cobros: income, pagos: expenses };
+  document.getElementById("range").onsubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    location.hash = `#/exportar?desde=${encodeURIComponent(String(data.get("desde") || ""))}&hasta=${encodeURIComponent(String(data.get("hasta") || ""))}`;
+  };
+}
+function downloadExport(kind, format) {
+  const rows = state.exportRows?.[kind] || [];
+  if (format === "csv") {
+    const blob = new Blob([holdedToCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${kind}-holded.csv`;
+    link.click();
+    return;
+  }
+  const header = ["Fecha", "Contacto", "NIF", "Concepto", "Base", "IVA", "Total", "Forma de pago", "Referencia"];
+  const body = rows.map((row2) => [formatDateES(row2.date), row2.contact, row2.nif, row2.concept, row2.baseCents / 100, row2.ivaCents / 100, row2.totalCents / 100, row2.method, row2.reference]);
+  const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, sheet, kind === "cobros" ? "Cobros" : "Pagos");
+  XLSX.writeFile(book, `${kind}-holded.xlsx`);
+}
+function renderMasters() {
+  if (state.role !== "direccion") {
+    location.hash = "#/panel";
+    return;
+  }
+  const procedures = state.rates.filter((item) => item.kind === "procedure" && item.payload?.active !== false && item.validTo == null);
+  const rows = procedures.sort((a, b) => (a.payload.sortOrder || 0) - (b.payload.sortOrder || 0)).map((item) => {
+    const fees = item.payload.fees || {};
+    return `<li><span>${esc(item.payload.name)}</span><span>Tipo 1 ${euro(fees.tipo_1)} \xB7 Promedio ${euro(fees.promedio)} \xB7 desde ${esc(formatDateES(item.validFrom))}</span></li>`;
+  }).join("");
+  appRoot().innerHTML = shell(`
+    <h1>Tablas maestras</h1>
+    <p class="lead">Una vigencia nueva cierra la anterior el d\xEDa previo. El presupuesto ya emitido no cambia.</p>
+    ${state.rates.length === 0 ? `<button type="button" data-action="seed">Cargar tablas maestras iniciales</button>` : ""}
+    <form id="vigencia" class="card grid-form">
+      <h2>Nueva vigencia de un par\xE1metro</h2>
+      <label>Clave<input name="code" required placeholder="margen_defecto"></label>
+      <label>Valor<input name="value" required></label>
+      <label>Desde<input name="validFrom" type="date" required value="${esc(todayMadrid())}"></label>
+      <button type="submit">Guardar vigencia</button>
+    </form>
+    <section class="card"><h2>Procedimientos activos</h2><ul>${rows || "<li>Sin tablas.</li>"}</ul></section>
+  `);
+  document.getElementById("vigencia").onsubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const code = String(data.get("code")).trim();
+    const validFrom = String(data.get("validFrom"));
+    const previous = state.rates.filter((item) => item.kind === "parameter" && item.code === code && item.validTo == null).sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
+    const batch = writeBatch(state.db);
+    if (previous) batch.update(doc(state.db, "rates", previous.id), { validTo: shiftDays(validFrom, -1) });
+    batch.set(doc(state.db, "rates", `parameter__${code}__${validFrom}`), {
+      kind: "parameter",
+      code,
+      validFrom,
+      validTo: null,
+      payload: { value: String(data.get("value")), note: "Vigencia a\xF1adida desde la aplicaci\xF3n." }
+    });
+    await batch.commit();
+    state.notice = "Vigencia guardada.";
+    await reload();
+    render();
+  };
+}
+function render() {
+  if (!state.user) return renderLogin();
+  if (!state.role) {
+    appRoot().innerHTML = `<section class="login"><h1>Sin acceso</h1><p>Esta cuenta no tiene un rol en users/${esc(state.user.uid)}. Pida a Direcci\xF3n que cree el documento con role direccion o recepcion.</p><button type="button" data-action="logout">Cerrar sesi\xF3n</button></section>`;
+    return;
+  }
+  const path = route().path;
+  if (path.startsWith("#/calculadora") || path === "#/calculadora") return renderCalculator();
+  if (path.startsWith("#/presupuestos")) return renderBudgets();
+  if (path.startsWith("#/cirugias")) return renderSurgeries();
+  if (path.startsWith("#/exportar")) return renderExport();
+  if (path.startsWith("#/maestros")) return renderMasters();
+  if (path.startsWith("#/documento")) return renderDocument();
+  return renderPanel();
+}
+document.body.addEventListener("click", async (event) => {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+  if (action === "logout") {
+    await signOut(state.auth);
+    return;
+  }
+  if (action === "seed") return seedMasters().catch((error) => fail(error.message));
+  if (action === "demo") return seedDemo().catch((error) => fail(error.message));
+  if (action === "dismiss") {
+    await setDoc(doc(state.db, "alertDismissals", crypto.randomUUID()), {
+      key: target.dataset.key,
+      at: (/* @__PURE__ */ new Date()).toISOString(),
+      by: state.user.uid
+    });
+    await reload();
+    render();
+    return;
+  }
+  if (action === "preview") {
+    try {
+      renderPreview(quoteFromForm(readCalc(new FormData(document.getElementById("calc")))));
+    } catch (error) {
+      fail(error.message);
+    }
+    return;
+  }
+  if (action === "example") {
+    const form = document.getElementById("calc");
+    form.issuedOn.value = "2026-03-15";
+    form.p1.value = "abdominoplastia";
+    form.p2.value = "lipo_mediana";
+    form.p3.value = "aumento_mamario";
+    form.querySelector('input[value="vaser"]').checked = true;
+    form.garments.value = "2";
+    if (form.margin) form.margin.value = "20";
+    if (state.role === "direccion") renderPreview(quoteFromForm(readCalc(new FormData(form))));
+  }
+  if (target.dataset.export) downloadExport(target.dataset.export, target.dataset.format);
+});
+window.addEventListener("hashchange", async () => {
+  state.error = "";
+  if (state.user && state.role) {
+    await reload().catch((error) => {
+      state.error = error.message;
+    });
+  }
+  render();
+});
+async function startClinic(config, useEmulator) {
+  state.useEmulator = Boolean(useEmulator);
+  if (!config?.projectId || String(config.projectId).startsWith("PEGAR")) {
+    if (!state.useEmulator) {
+      appRoot().innerHTML = `<section class="login"><h1>Falta la configuraci\xF3n</h1><p>Pegue el firebaseConfig de su proyecto al principio de index.html. Para probar en local, abra la p\xE1gina con ?emulator=1.</p></section>`;
+      return;
+    }
+    config = { apiKey: "demo", authDomain: "demo.firebaseapp.com", projectId: "demo-art-cirugias", appId: "demo" };
+  }
+  const firebaseApp = initializeApp(config);
+  state.auth = getAuth(firebaseApp);
+  state.db = getFirestore(firebaseApp);
+  if (state.useEmulator) {
+    connectAuthEmulator(state.auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(state.db, "127.0.0.1", 8080);
+  }
+  onAuthStateChanged(state.auth, async (user) => {
+    state.user = user;
+    state.role = "";
+    state.error = "";
+    if (!user) return render();
+    try {
+      const mine = await getDoc(doc(state.db, "users", user.uid));
+      if (!mine.exists()) {
+        state.role = "";
+        return render();
+      }
+      state.role = mine.data().role || "";
+      state.name = mine.data().name || "";
+      if (state.role !== "direccion" && state.role !== "recepcion") {
+        state.role = "";
+        return render();
+      }
+      await reload();
+      render();
+    } catch (error) {
+      state.error = error.message;
+      render();
+    }
+  });
+}
+export {
+  startClinic
+};
 
-// ═══════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════
-rPanel();
-setTimeout(()=>{ if(window._fbGet) syncNow(); },2000);
-</script>
+startClinic(window.FIREBASE_CONFIG, window.USE_EMULATOR);
+  </script>
 </body>
 </html>
